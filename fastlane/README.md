@@ -21,7 +21,7 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 [bundle exec] fastlane ios metadata
 ```
 
-App Store text + screenshots, every locale. promo:true also sends the promotional text (it goes live at once).
+App Store text, every locale. screenshots:true also sends the screenshots; promo:true the promotional text (it goes live at once).
 
 ### ios upload_build
 
