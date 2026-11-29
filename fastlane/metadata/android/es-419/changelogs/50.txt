@@ -1,0 +1,3 @@
+Tu primera tarjeta en unos 10 segundos: toca tu tienda o escanea el código de barras.
+• Si un código no se lee, Deckard sugiere encender la luz, volver a intentarlo o escribirlo.
+• Pequeñas correcciones y mejoras.

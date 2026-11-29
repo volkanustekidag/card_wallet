@@ -1,0 +1,3 @@
+Je eerste kaart in ongeveer 10 seconden: tik op je winkel of scan de barcode.
+• Als een barcode niet scant, stelt Deckard licht, opnieuw proberen of intypen voor.
+• Kleine verbeteringen en oplossingen.

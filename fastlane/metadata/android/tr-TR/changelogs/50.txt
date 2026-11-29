@@ -1,0 +1,3 @@
+İlk kartın yaklaşık 10 saniyede: mağazanı seç ya da barkodu tara.
+• Barkod okunmazsa Deckard artık ışığı açmayı, tekrar denemeyi ya da elle yazmayı öneriyor.
+• Küçük düzeltmeler ve iyileştirmeler.

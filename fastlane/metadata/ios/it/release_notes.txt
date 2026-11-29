@@ -1,3 +1,3 @@
-CardWallet ora si chiama Deckard: stessa app, nuovo nome. Le tue carte sono ancora tutte lì.
-• Chiudere la finestra di pagamento non mostra più un errore di acquisto.
+La tua prima carta in circa 10 secondi: tocca il tuo negozio o scansiona il codice a barre.
+• Se un codice non si legge, Deckard suggerisce la luce, un nuovo tentativo o di digitarlo.
 • Piccole correzioni e miglioramenti.

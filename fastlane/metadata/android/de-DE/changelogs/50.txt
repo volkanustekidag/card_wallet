@@ -1,0 +1,3 @@
+Deine erste Karte in etwa 10 Sekunden: Tippe auf deinen Laden oder scanne den Barcode.
+• Wenn ein Barcode nicht gelesen wird, schlägt Deckard Licht, einen neuen Versuch oder Eintippen vor.
+• Kleine Korrekturen und Verbesserungen.

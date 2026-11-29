@@ -1,3 +1,3 @@
-CardWallet to teraz Deckard: ta sama aplikacja, nowa nazwa. Twoje karty są tam, gdzie były.
-• Zamknięcie okna płatności nie pokazuje już błędu zakupu.
+Pierwsza karta w około 10 sekund: wybierz swój sklep albo zeskanuj kod kreskowy.
+• Gdy kod się nie skanuje, Deckard proponuje światło, ponowną próbę albo wpisanie.
 • Drobne poprawki i ulepszenia.

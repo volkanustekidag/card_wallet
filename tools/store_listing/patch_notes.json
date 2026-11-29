@@ -77,5 +77,22 @@
       "ios": "O CardWallet passou a chamar-se Deckard: a mesma app, com novo nome. Os seus cartões continuam no mesmo sítio.\n• Fechar a janela de pagamento já não mostra um erro de compra.\n• Pequenas correções e melhorias.",
       "play": "O CardWallet passou a chamar-se Deckard: a mesma app, com novo nome. Os seus cartões continuam no mesmo sítio.\n• Pequenas correções e melhorias."
     }
+  },
+  "2.2.3": {
+    "en-US": "Your first card in about 10 seconds: tap your store, or scan the barcode.\n• If a barcode won't scan, Deckard now suggests the light, a retry, or typing it in.\n• Small fixes and improvements.",
+    "en-GB": "Your first card in about 10 seconds: tap your store, or scan the barcode.\n• If a barcode won't scan, Deckard now suggests the light, a retry, or typing it in.\n• Small fixes and improvements.",
+    "en-AU": "Your first card in about 10 seconds: tap your store, or scan the barcode.\n• If a barcode won't scan, Deckard now suggests the light, a retry, or typing it in.\n• Small fixes and improvements.",
+    "en-CA": "Your first card in about 10 seconds: tap your store, or scan the barcode.\n• If a barcode won't scan, Deckard now suggests the light, a retry, or typing it in.\n• Small fixes and improvements.",
+    "de-DE": "Deine erste Karte in etwa 10 Sekunden: Tippe auf deinen Laden oder scanne den Barcode.\n• Wenn ein Barcode nicht gelesen wird, schlägt Deckard Licht, einen neuen Versuch oder Eintippen vor.\n• Kleine Korrekturen und Verbesserungen.",
+    "tr-TR": "İlk kartın yaklaşık 10 saniyede: mağazanı seç ya da barkodu tara.\n• Barkod okunmazsa Deckard artık ışığı açmayı, tekrar denemeyi ya da elle yazmayı öneriyor.\n• Küçük düzeltmeler ve iyileştirmeler.",
+    "fr-FR": "Votre première carte en 10 secondes environ : touchez votre enseigne ou scannez le code-barres.\n• Si un code-barres ne se lit pas, Deckard propose la lumière, un nouvel essai ou la saisie.\n• Petites corrections et améliorations.",
+    "fr-CA": "Votre première carte en 10 secondes environ : touchez votre enseigne ou scannez le code-barres.\n• Si un code-barres ne se lit pas, Deckard propose la lumière, un nouvel essai ou la saisie.\n• Petites corrections et améliorations.",
+    "es-ES": "Tu primera tarjeta en unos 10 segundos: toca tu tienda o escanea el código de barras.\n• Si un código no se lee, Deckard sugiere encender la luz, volver a intentarlo o escribirlo.\n• Pequeñas correcciones y mejoras.",
+    "es-MX": "Tu primera tarjeta en unos 10 segundos: toca tu tienda o escanea el código de barras.\n• Si un código no se lee, Deckard sugiere encender la luz, volver a intentarlo o escribirlo.\n• Pequeñas correcciones y mejoras.",
+    "it-IT": "La tua prima carta in circa 10 secondi: tocca il tuo negozio o scansiona il codice a barre.\n• Se un codice non si legge, Deckard suggerisce la luce, un nuovo tentativo o di digitarlo.\n• Piccole correzioni e miglioramenti.",
+    "nl-NL": "Je eerste kaart in ongeveer 10 seconden: tik op je winkel of scan de barcode.\n• Als een barcode niet scant, stelt Deckard licht, opnieuw proberen of intypen voor.\n• Kleine verbeteringen en oplossingen.",
+    "pl-PL": "Pierwsza karta w około 10 sekund: wybierz swój sklep albo zeskanuj kod kreskowy.\n• Gdy kod się nie skanuje, Deckard proponuje światło, ponowną próbę albo wpisanie.\n• Drobne poprawki i ulepszenia.",
+    "pt-BR": "Seu primeiro cartão em uns 10 segundos: toque na sua loja ou escaneie o código de barras.\n• Se um código não for lido, o Deckard sugere ligar a luz, tentar de novo ou digitar.\n• Pequenas correções e melhorias.",
+    "pt-PT": "O seu primeiro cartão em cerca de 10 segundos: toque na sua loja ou leia o código de barras.\n• Se um código não for lido, o Deckard sugere ligar a luz, tentar de novo ou escrevê-lo.\n• Pequenas correções e melhorias."
   }
 }

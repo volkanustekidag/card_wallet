@@ -34,7 +34,7 @@ end
 default_platform(:ios)
 
 platform :ios do
-  desc "App Store text + screenshots, every locale. promo:true also sends the promotional text (it goes live at once)."
+  desc "App Store text, every locale. screenshots:true also sends the screenshots; promo:true the promotional text (it goes live at once)."
   lane :metadata do |options|
     meta = stage("metadata/ios", IOS_MIRRORS)
     Dir.glob("#{meta}/*/promotional_text.txt").each { |f| File.delete(f) } unless options[:promo]
@@ -44,6 +44,9 @@ platform :ios do
       app_version: options[:version] || VERSION_NAME,
       metadata_path: meta,
       screenshots_path: shots,
+      # Screenshots only on request: re-sending 105 images holds a review
+      # submission for minutes ("Asset upload is in progress").
+      skip_screenshots: !options[:screenshots],
       skip_binary_upload: true,
       overwrite_screenshots: true,
       submit_for_review: false,

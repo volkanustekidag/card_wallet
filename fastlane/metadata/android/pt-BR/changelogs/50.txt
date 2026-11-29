@@ -1,0 +1,3 @@
+Seu primeiro cartão em uns 10 segundos: toque na sua loja ou escaneie o código de barras.
+• Se um código não for lido, o Deckard sugere ligar a luz, tentar de novo ou digitar.
+• Pequenas correções e melhorias.

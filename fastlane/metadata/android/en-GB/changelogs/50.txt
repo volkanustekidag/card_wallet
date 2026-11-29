@@ -1,0 +1,3 @@
+Your first card in about 10 seconds: tap your store, or scan the barcode.
+• If a barcode won't scan, Deckard now suggests the light, a retry, or typing it in.
+• Small fixes and improvements.
