@@ -41,16 +41,16 @@ class LoyaltyBarcodeScannerService {
       AnalyticsService.instance
           .logScanStarted(type: AnalyticsCardType.loyalty, method: method);
       photo = await AppLockService.guard(() => _picker.pickImage(
-        source: source,
-        imageQuality: 100,
-        preferredCameraDevice: CameraDevice.rear,
-      ));
+            source: source,
+            imageQuality: 100,
+            preferredCameraDevice: CameraDevice.rear,
+          ));
       if (photo == null) return null;
 
       final inputImage = InputImage.fromFilePath(photo.path);
       final barcodes = await _barcodeScanner.processImage(inputImage);
       if (barcodes.isEmpty) {
-        _logFailed(method);
+        _logFailed(method, AnalyticsScanFailure.nothingFound);
         Get.context?.showInfoSnackBar('loyaltyBarcodeNotFound'.tr());
         return null;
       }
@@ -58,7 +58,7 @@ class LoyaltyBarcodeScannerService {
       final Barcode first = barcodes.first;
       final raw = first.rawValue?.trim();
       if (raw == null || raw.isEmpty) {
-        _logFailed(method);
+        _logFailed(method, AnalyticsScanFailure.nothingFound);
         Get.context?.showInfoSnackBar('loyaltyBarcodeNotFound'.tr());
         return null;
       }
@@ -70,7 +70,7 @@ class LoyaltyBarcodeScannerService {
         format: mapFormat(first.format),
       );
     } catch (e) {
-      _logFailed(method);
+      _logFailed(method, AnalyticsScanFailure.error);
       debugPrint('Loyalty scan error: $e');
       Get.context?.showErrorSnackBar('loyaltyBarcodeScanError'.tr());
       return null;
@@ -79,8 +79,9 @@ class LoyaltyBarcodeScannerService {
     }
   }
 
-  void _logFailed(String method) => AnalyticsService.instance
-      .logScanFailed(type: AnalyticsCardType.loyalty, method: method);
+  void _logFailed(String method, String reason) =>
+      AnalyticsService.instance.logScanFailed(
+          type: AnalyticsCardType.loyalty, method: method, reason: reason);
 
   /// Maps ML Kit's [BarcodeFormat] to the string codes used by
   /// `loyalty_barcode_formats.dart`. Returns null for formats the loyalty

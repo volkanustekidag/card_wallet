@@ -28,10 +28,10 @@ class CreditCardScannerService {
       );
       // Kameradan fotoğraf çek
       photo = await AppLockService.guard(() => _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 100,
-        preferredCameraDevice: CameraDevice.rear,
-      ));
+            source: ImageSource.camera,
+            imageQuality: 100,
+            preferredCameraDevice: CameraDevice.rear,
+          ));
 
       if (photo == null) return null;
 
@@ -46,7 +46,7 @@ class CreditCardScannerService {
         AnalyticsScanMethod.camera,
       );
     } catch (e) {
-      _logScanFailed(AnalyticsScanMethod.camera);
+      _logScanFailed(AnalyticsScanMethod.camera, AnalyticsScanFailure.error);
       Get.context?.showErrorSnackBar('failedToScanCreditCard'.tr());
       return null;
     } finally {
@@ -63,9 +63,9 @@ class CreditCardScannerService {
         method: AnalyticsScanMethod.gallery,
       );
       photo = await AppLockService.guard(() => _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 100,
-      ));
+            source: ImageSource.gallery,
+            imageQuality: 100,
+          ));
 
       if (photo == null) return null;
 
@@ -78,7 +78,7 @@ class CreditCardScannerService {
         AnalyticsScanMethod.gallery,
       );
     } catch (e) {
-      _logScanFailed(AnalyticsScanMethod.gallery);
+      _logScanFailed(AnalyticsScanMethod.gallery, AnalyticsScanFailure.error);
       return null;
     } finally {
       await deleteScanPhoto(photo, fromCamera: false);
@@ -168,13 +168,14 @@ class CreditCardScannerService {
       AnalyticsService.instance
           .logScanSucceeded(type: AnalyticsCardType.credit, method: method);
     } else {
-      _logScanFailed(method);
+      _logScanFailed(method, AnalyticsScanFailure.nothingFound);
     }
     return info;
   }
 
-  void _logScanFailed(String method) => AnalyticsService.instance
-      .logScanFailed(type: AnalyticsCardType.credit, method: method);
+  void _logScanFailed(String method, String reason) =>
+      AnalyticsService.instance.logScanFailed(
+          type: AnalyticsCardType.credit, method: method, reason: reason);
 
   // Kart sahibi ismini formatla
   static String _formatCardHolderName(String name) {

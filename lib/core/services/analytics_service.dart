@@ -18,6 +18,14 @@ class AnalyticsEvents {
   static const String cardAdded = 'card_added';
   static const String cardLimitHit = 'card_limit_hit';
 
+  // First card: the prompt, each add attempt and how it ended, and the
+  // one reminder for people who left without a card.
+  static const String firstCardPromptShown = 'first_card_prompt_shown';
+  static const String addCardStarted = 'add_card_started';
+  static const String addCardAbandoned = 'add_card_abandoned';
+  static const String firstCardReminderSent = 'first_card_reminder_sent';
+  static const String firstCardReminderOpened = 'first_card_reminder_opened';
+
   // Paywall / purchase funnel
   static const String paywallViewed = 'paywall_viewed';
   static const String paywallPlanSelected = 'paywall_plan_selected';
@@ -88,6 +96,19 @@ class AnalyticsCardType {
   static const String credit = 'credit';
   static const String iban = 'iban';
   static const String loyalty = 'loyalty';
+
+  /// Not known yet: the scanner in auto mode, the "what are you adding" sheet.
+  static const String any = 'any';
+}
+
+class AnalyticsScanFailure {
+  AnalyticsScanFailure._();
+
+  static const String noRead = 'no_read';
+  static const String cameraDenied = 'camera_denied';
+  static const String cameraUnavailable = 'camera_unavailable';
+  static const String nothingFound = 'nothing_found';
+  static const String error = 'error';
 }
 
 /// Values for the `method` param of the scan_* events.
@@ -184,6 +205,39 @@ class AnalyticsService {
         AnalyticsEvents.cardAdded,
         params: {'card_type': cardType},
       );
+
+  /// [source]: `onboarding` or `empty_state`.
+  Future<void> logFirstCardPromptShown(String source) => logEvent(
+        AnalyticsEvents.firstCardPromptShown,
+        params: {'source': source},
+      );
+
+  /// [cardType]: `loyalty`, `credit`, `iban` or `any` (the scanner in auto
+  /// mode); [method]: `catalog`, `scan` or `manual`.
+  Future<void> logAddCardStarted({
+    required String cardType,
+    required String method,
+  }) =>
+      logEvent(
+        AnalyticsEvents.addCardStarted,
+        params: {'card_type': cardType, 'method': method},
+      );
+
+  /// [step]: where it was left: `type_pick`, `scan` or `form`.
+  Future<void> logAddCardAbandoned({
+    required String cardType,
+    required String step,
+  }) =>
+      logEvent(
+        AnalyticsEvents.addCardAbandoned,
+        params: {'card_type': cardType, 'step': step},
+      );
+
+  Future<void> logFirstCardReminderSent() =>
+      logEvent(AnalyticsEvents.firstCardReminderSent);
+
+  Future<void> logFirstCardReminderOpened() =>
+      logEvent(AnalyticsEvents.firstCardReminderOpened);
 
   Future<void> logCardLimitHit(String cardType) => logEvent(
         AnalyticsEvents.cardLimitHit,
@@ -331,9 +385,16 @@ class AnalyticsService {
       logEvent(AnalyticsEvents.scanSucceeded,
           params: {'type': type, 'method': method});
 
-  Future<void> logScanFailed({required String type, required String method}) =>
+  /// [reason]: `no_read` (the camera ran without reading anything),
+  /// `camera_denied`, `camera_unavailable`, `nothing_found` (a photo with no
+  /// code or card on it) or `error`.
+  Future<void> logScanFailed({
+    required String type,
+    required String method,
+    String reason = 'unknown',
+  }) =>
       logEvent(AnalyticsEvents.scanFailed,
-          params: {'type': type, 'method': method});
+          params: {'type': type, 'method': method, 'reason': reason});
 
   /// [provider]: `apple` or `google`.
   Future<void> logWalletExportAttempt(String provider) =>

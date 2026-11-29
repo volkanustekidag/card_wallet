@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/brands/brand_catalog.dart';
 import 'package:wallet_app/core/domain/models/loyalty_card_model/loyalty_card.dart';
 import 'package:wallet_app/core/widgets/notes_and_tags_section.dart';
@@ -32,7 +33,12 @@ import 'package:wallet_app/ui/typography.dart';
 class AddLoyaltyCardPage extends StatefulWidget {
   final LoyaltyCard? card;
   final bool brandFirst;
-  const AddLoyaltyCardPage({Key? key, this.card, this.brandFirst = true})
+
+  /// A brand already chosen (the first-card picker): the camera opens at once
+  /// for its barcode; closing it leaves the number field to type into.
+  final BrandEntry? brand;
+  const AddLoyaltyCardPage(
+      {Key? key, this.card, this.brandFirst = true, this.brand})
       : super(key: key);
 
   @override
@@ -47,7 +53,9 @@ class _AddLoyaltyCardPageState extends State<AddLoyaltyCardPage> {
   final _nameFocus = FocusNode();
   final _barcodeFocus = FocusNode();
 
-  bool get _startFromBrand => widget.card == null && widget.brandFirst;
+  bool get _startFromBrand =>
+      widget.card == null && widget.brandFirst && widget.brand == null;
+  final DateTime _openedAt = AddCardFunnel.now();
 
   /// The format was set on purpose (picked, scanned or an existing card's):
   /// typing the number no longer guesses it.
@@ -65,7 +73,15 @@ class _AddLoyaltyCardPageState extends State<AddLoyaltyCardPage> {
     _name.text = card.name;
     _barcode.text = card.barcode;
     _website.text = card.website ?? '';
-    if (_startFromBrand) {
+    final preset = widget.brand;
+    if (preset != null) {
+      _applyBrand(preset);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await _scan();
+        if (mounted && _barcode.text.isEmpty) _barcodeFocus.requestFocus();
+      });
+    } else if (_startFromBrand) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _pickBrandFirst();
       });
@@ -91,6 +107,10 @@ class _AddLoyaltyCardPageState extends State<AddLoyaltyCardPage> {
     _website.dispose();
     _nameFocus.dispose();
     _barcodeFocus.dispose();
+    if (widget.card == null) {
+      AddCardFunnel.closed(
+          openedAt: _openedAt, cardType: 'loyalty', step: 'form');
+    }
     super.dispose();
   }
 

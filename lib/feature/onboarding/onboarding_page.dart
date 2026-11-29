@@ -11,6 +11,7 @@ import 'package:wallet_app/core/data/local_services/card_services/credi_card/cre
 import 'package:wallet_app/core/data/local_services/card_services/iban_card/iban_card_service.dart';
 import 'package:wallet_app/core/data/local_services/card_services/loyalty_card/loyalty_card_service.dart';
 import 'package:wallet_app/core/router/getx_routes.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/services/analytics_service.dart';
 import 'package:wallet_app/core/services/card_reminder_service.dart';
 import 'package:wallet_app/core/services/error_reporter.dart';
@@ -19,6 +20,7 @@ import 'package:wallet_app/core/utils/secure_storage_provider.dart';
 import 'package:wallet_app/core/utils/session_prompt_gate.dart';
 import 'package:wallet_app/feature/auth/pin_action_page.dart';
 import 'package:wallet_app/feature/scanner/add_flows.dart';
+import 'package:wallet_app/feature/scanner/first_card.dart';
 import 'package:wallet_app/feature/scanner/scan_analyzer.dart';
 import 'package:wallet_app/ui/card/card_face.dart';
 import 'package:wallet_app/ui/card/card_material.dart';
@@ -28,8 +30,10 @@ import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
 
 /// First launch, four steps on one stage (in the app's theme): welcome → what do you
-/// carry → add the first card → lock & reminders. Every step can be left
-/// and finished later; nothing here is required to use the app.
+/// carry → lock & reminders → add the first card. The first card comes last,
+/// so finishing onboarding means having one: the country's best-known brands,
+/// "Scan the barcode" and "Type it in". Every step can be left and finished
+/// later; nothing here is required to use the app.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({Key? key}) : super(key: key);
 
@@ -128,7 +132,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (!mounted) return;
     if (after > before) {
       setState(() => _cardsAdded += after - before);
-      _go(3);
+      _go(2);
     }
   }
 
@@ -155,6 +159,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (_cardsAdded == 0) {
       unawaited(
           AnalyticsService.instance.logEvent('first_card_picker_skipped'));
+      // One nudge tomorrow if they still have none (and allow notifications).
+      unawaited(FirstCardReminder.scheduleOnce());
     }
     if (!mounted) return;
     // Users who already had a PIN (migrated) still see the lock screen.
@@ -204,19 +210,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 _go(2);
                               },
                             ),
-                            _FirstCard(
-                              added: _cardsAdded,
-                              onScan: () => _afterAdd(
-                                  () => openScanner(mode: _preferredMode)),
-                              onImport: () =>
-                                  _afterAdd(() => openImport(context)),
-                              onType: () =>
-                                  _afterAdd(() => pickManualEntry(context)),
-                              onLater: () => _go(3),
-                            ),
                             _LockStep(
                               hadPin: _hadPin,
-                              onDone: _finish,
+                              hasCards: _cardsAdded > 0,
+                              // Cards imported already: no first-card step.
+                              onDone: () =>
+                                  _cardsAdded > 0 ? _finish() : _go(3),
+                            ),
+                            _FirstCard(
+                              scanMode: _preferredMode,
+                              onAdded: () {
+                                setState(() => _cardsAdded++);
+                                _finish();
+                              },
+                              onLater: _finish,
                             ),
                           ],
                         ),
@@ -289,7 +296,7 @@ class _Progress extends StatelessWidget {
 class _Primary extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  const _Primary({required this.label, required this.onPressed});
+  const _Primary({super.key, required this.label, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -603,51 +610,20 @@ class _CarryTile extends StatelessWidget {
 }
 
 class _FirstCard extends StatelessWidget {
-  final int added;
-  final VoidCallback onScan;
-  final VoidCallback onImport;
-  final VoidCallback onType;
+  final ScanMode scanMode;
+  final VoidCallback onAdded;
   final VoidCallback onLater;
 
   const _FirstCard({
-    required this.added,
-    required this.onScan,
-    required this.onImport,
-    required this.onType,
+    required this.scanMode,
+    required this.onAdded,
     required this.onLater,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = CwColors.of(context);
-    Widget secondary(CwIcons icon, String label, VoidCallback onTap) =>
-        Expanded(
-          child: Material(
-            color: c.ink.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(CwRadius.m),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(CwRadius.m),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CwIcon(icon, size: 18, color: c.ink),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(label,
-                          overflow: TextOverflow.ellipsis,
-                          style: CwType.callout.copyWith(
-                              color: c.ink, fontWeight: FontWeight.w600)),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -658,46 +634,14 @@ class _FirstCard extends StatelessWidget {
           Text('cwFirstSub'.tr(),
               style: CwType.callout.copyWith(color: c.ink2)),
           const SizedBox(height: 22),
-          GestureDetector(
-            onTap: onScan,
-            child: AspectRatio(
-              aspectRatio: 1.45,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: c.ink.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(CwRadius.xl),
-                ),
-                padding: const EdgeInsets.all(22),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFF34D399), width: 2.5),
-                  ),
-                  alignment: Alignment.center,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CwIcon(CwIcons.scan, size: 40, color: c.ink),
-                      const SizedBox(height: 12),
-                      Text('cwOpenCamera'.tr(),
-                          style: CwType.headline.copyWith(color: c.ink)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          FirstCardPanel(
+            source: 'onboarding',
+            scanMode: scanMode,
+            onAdded: onAdded,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              secondary(CwIcons.import, 'cwImportCards'.tr(), onImport),
-              const SizedBox(width: 10),
-              secondary(CwIcons.keyboard, 'cwTypeItIn'.tr(), onType),
-            ],
-          ),
-          const Spacer(),
           TextButton(
+            key: const ValueKey('firstCardLater'),
             onPressed: onLater,
             child: Text('cwLater'.tr(),
                 style: CwType.callout
@@ -711,8 +655,10 @@ class _FirstCard extends StatelessWidget {
 
 class _LockStep extends StatefulWidget {
   final bool hadPin;
+  final bool hasCards;
   final VoidCallback onDone;
-  const _LockStep({required this.hadPin, required this.onDone});
+  const _LockStep(
+      {required this.hadPin, required this.hasCards, required this.onDone});
 
   @override
   State<_LockStep> createState() => _LockStepState();
@@ -838,7 +784,12 @@ class _LockStepState extends State<_LockStep> {
             );
           }),
           const Spacer(flex: 2),
-          _Primary(label: 'cwDoneOpen'.tr(), onPressed: widget.onDone),
+          // Next comes the first card, unless the user already has some.
+          _Primary(
+            key: const ValueKey('lockContinue'),
+            label: widget.hasCards ? 'cwDoneOpen'.tr() : 'cwContinue'.tr(),
+            onPressed: widget.onDone,
+          ),
         ],
       ),
     );

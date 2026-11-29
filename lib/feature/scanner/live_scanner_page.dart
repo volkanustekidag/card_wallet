@@ -13,6 +13,7 @@ import 'package:wallet_app/core/brands/brand_catalog.dart';
 import 'package:wallet_app/core/enums/card_limit_type.dart';
 import 'package:wallet_app/core/data/local_services/card_services/loyalty_card/loyalty_barcode_scanner_service.dart';
 import 'package:wallet_app/core/extensions/snack_bars.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/services/analytics_service.dart';
 import 'package:wallet_app/core/services/app_lock_service.dart';
 import 'package:wallet_app/core/utils/scan_photo_cleanup.dart';
@@ -65,18 +66,40 @@ class _LiveScannerPageState extends State<LiveScannerPage>
   ScanHit? _pending;
   String? _status;
 
+  /// Seconds of live camera without a read before help shows: more light,
+  /// try again, or type it in.
+  static const Duration stuckAfter = Duration(seconds: 10);
+  Timer? _stuckTimer;
+  bool _stuck = false;
+  final Set<String> _failuresLogged = {};
+  final DateTime _openedAt = AddCardFunnel.now();
+
+  /// The add went on elsewhere (a form, import, typing it in), so closing
+  /// the scanner is not an abandoned add.
+  bool _handedOff = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    AnalyticsService.instance
-        .logScanStarted(type: 'any', method: AnalyticsScanMethod.camera);
+    AnalyticsService.instance.logScanStarted(
+      type: 'any',
+      method: AnalyticsScanMethod.camera,
+    );
     _start();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _stuckTimer?.cancel();
+    if (!widget.returnHit && !_handedOff) {
+      AddCardFunnel.closed(
+        openedAt: _openedAt,
+        cardType: cardTypeForMode(_mode),
+        step: 'scan',
+      );
+    }
     _stop();
     _barcodes.close();
     _text.close();
@@ -111,10 +134,12 @@ class _LiveScannerPageState extends State<LiveScannerPage>
   }
 
   Future<void> _startCamera() async {
-    final status =
-        await AppLockService.guard(() => Permission.camera.request());
+    final status = await AppLockService.guard(
+      () => Permission.camera.request(),
+    );
     if (!mounted) return;
     if (!status.isGranted && !status.isLimited) {
+      _logFailure(AnalyticsScanFailure.cameraDenied);
       setState(() => _state = _CamState.denied);
       return;
     }
@@ -125,6 +150,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       cameras = const [];
     }
     if (cameras.isEmpty) {
+      _logFailure(AnalyticsScanFailure.cameraUnavailable);
       if (mounted) setState(() => _state = _CamState.unavailable);
       return;
     }
@@ -136,7 +162,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
     // stream that alongside the preview.
     for (final preset in const [
       ResolutionPreset.high,
-      ResolutionPreset.medium
+      ResolutionPreset.medium,
     ]) {
       final controller = CameraController(
         back,
@@ -155,13 +181,76 @@ class _LiveScannerPageState extends State<LiveScannerPage>
         await controller.startImageStream(_onFrame);
         _camera = controller;
         setState(() => _state = _CamState.live);
+        _armStuckTimer();
         return;
       } catch (e) {
         debugPrint('Scanner camera error ($preset): $e');
         await controller.dispose();
       }
     }
+    _logFailure(AnalyticsScanFailure.cameraUnavailable);
     if (mounted) setState(() => _state = _CamState.unavailable);
+  }
+
+  /// One `scan_failed` per reason per scanner session.
+  void _logFailure(
+    String reason, {
+    String method = AnalyticsScanMethod.camera,
+  }) {
+    if (!_failuresLogged.add('$method/$reason')) return;
+    AnalyticsService.instance.logScanFailed(
+      type: cardTypeForMode(_mode),
+      method: method,
+      reason: reason,
+    );
+  }
+
+  void _armStuckTimer() {
+    _stuckTimer?.cancel();
+    _stuckTimer = Timer(stuckAfter, () {
+      if (!mounted || _handling || _state != _CamState.live) return;
+      _logFailure(AnalyticsScanFailure.noRead);
+      HapticFeedback.lightImpact();
+      setState(() => _stuck = true);
+    });
+  }
+
+  /// "Try again" in the help: hide it and give the camera another go.
+  Future<void> _retry() async {
+    setState(() {
+      _stuck = false;
+      _pending = null;
+      _status = null;
+    });
+    final c = _camera;
+    if (c == null) {
+      await _start();
+      return;
+    }
+    try {
+      if (!c.value.isStreamingImages) await c.startImageStream(_onFrame);
+    } catch (_) {}
+    _armStuckTimer();
+  }
+
+  /// Type the card in instead: the form takes over (or, opened from a form,
+  /// back to its number field).
+  void _typeInstead() {
+    _handedOff = true;
+    if (widget.returnHit) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    pickManualEntry(
+      context,
+      replace: true,
+      type: switch (_mode) {
+        ScanMode.auto => null,
+        ScanMode.card => CardLimitType.credit,
+        ScanMode.barcode => CardLimitType.loyalty,
+        ScanMode.iban => CardLimitType.iban,
+      },
+    );
   }
 
   Future<void> _stop() async {
@@ -189,8 +278,11 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       if (_mode != ScanMode.card) {
         final found = await _barcodes.processImage(input);
         for (final b in found) {
-          hit = ScanAnalyzer.fromBarcode(b.rawValue ?? '',
-              LoyaltyBarcodeScannerService.mapFormat(b.format), _mode);
+          hit = ScanAnalyzer.fromBarcode(
+            b.rawValue ?? '',
+            LoyaltyBarcodeScannerService.mapFormat(b.format),
+            _mode,
+          );
           if (hit != null) break;
         }
         // Barcodes decode exactly: accept right away, naming the brand
@@ -226,8 +318,11 @@ class _LiveScannerPageState extends State<LiveScannerPage>
   /// Keeps expiry / name from whichever frame read them.
   ScanHit _merge(ScanHit a, ScanHit b) {
     if (a is CardHit && b is CardHit) {
-      return CardHit(b.number,
-          expiry: b.expiry ?? a.expiry, holder: b.holder ?? a.holder);
+      return CardHit(
+        b.number,
+        expiry: b.expiry ?? a.expiry,
+        holder: b.holder ?? a.holder,
+      );
     }
     return b;
   }
@@ -245,7 +340,8 @@ class _LiveScannerPageState extends State<LiveScannerPage>
     final camera = _camera;
     if (camera == null) return null;
     final rotation = InputImageRotationValue.fromRawValue(
-            camera.description.sensorOrientation) ??
+          camera.description.sensorOrientation,
+        ) ??
         InputImageRotation.rotation0deg;
     final format = InputImageFormatValue.fromRawValue(image.format.raw);
     if (format == null ||
@@ -272,15 +368,21 @@ class _LiveScannerPageState extends State<LiveScannerPage>
     if (_handling) return;
     _handling = true;
     _pending = null;
+    _stuckTimer?.cancel();
+    _stuck = false;
     HapticFeedback.mediumImpact();
     AnalyticsService.instance.logScanSucceeded(
-        type: _typeOf(hit), method: AnalyticsScanMethod.camera);
+      type: _typeOf(hit),
+      method: AnalyticsScanMethod.camera,
+    );
     if (mounted) {
-      setState(() => _status = switch (hit) {
-            LoyaltyHit() => 'cwScanFoundBarcode'.tr(),
-            IbanHit() => 'cwScanFoundIban'.tr(),
-            CardHit() => 'cwScanFoundCard'.tr(),
-          });
+      setState(
+        () => _status = switch (hit) {
+          LoyaltyHit() => 'cwScanFoundBarcode'.tr(),
+          IbanHit() => 'cwScanFoundIban'.tr(),
+          CardHit() => 'cwScanFoundCard'.tr(),
+        },
+      );
     }
     try {
       await _camera?.stopImageStream();
@@ -290,11 +392,14 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       Navigator.of(context).pop(hit);
       return;
     }
+    // A bank card or IBAN goes on in its form, which reports itself.
+    if (hit is! LoyaltyHit) _handedOff = true;
     final done = await handleScanHit(context, hit);
     if (!mounted) return;
     if (done) return;
     // Dismissed: keep scanning.
     _handling = false;
+    _armStuckTimer();
     setState(() => _status = null);
     try {
       if (_camera != null && !_camera!.value.isStreamingImages) {
@@ -314,16 +419,23 @@ class _LiveScannerPageState extends State<LiveScannerPage>
     _handling = true;
     XFile? photo;
     try {
-      photo = await AppLockService.guard(() => ImagePicker()
-          .pickImage(source: ImageSource.gallery, imageQuality: 100));
+      photo = await AppLockService.guard(
+        () => ImagePicker().pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 100,
+        ),
+      );
       if (photo == null || !mounted) return;
       setState(() => _readingPhoto = true);
       final input = InputImage.fromFilePath(photo.path);
       ScanHit? hit;
       if (_mode != ScanMode.card) {
         for (final b in await _barcodes.processImage(input)) {
-          hit = ScanAnalyzer.fromBarcode(b.rawValue ?? '',
-              LoyaltyBarcodeScannerService.mapFormat(b.format), _mode);
+          hit = ScanAnalyzer.fromBarcode(
+            b.rawValue ?? '',
+            LoyaltyBarcodeScannerService.mapFormat(b.format),
+            _mode,
+          );
           if (hit != null) break;
         }
       }
@@ -334,13 +446,18 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       }
       if (!mounted) return;
       if (hit == null) {
-        AnalyticsService.instance
-            .logScanFailed(type: 'any', method: AnalyticsScanMethod.gallery);
+        AnalyticsService.instance.logScanFailed(
+          type: cardTypeForMode(_mode),
+          method: AnalyticsScanMethod.gallery,
+          reason: AnalyticsScanFailure.nothingFound,
+        );
         context.showInfoSnackBar('cwNothingInPhoto');
         return;
       }
       AnalyticsService.instance.logScanSucceeded(
-          type: _typeOf(hit), method: AnalyticsScanMethod.gallery);
+        type: _typeOf(hit),
+        method: AnalyticsScanMethod.gallery,
+      );
       if (widget.returnHit) {
         Navigator.of(context).pop(hit);
         return;
@@ -349,6 +466,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       await _stop();
       if (!mounted) return;
       _handling = true;
+      if (hit is! LoyaltyHit) _handedOff = true;
       final done = await handleScanHit(context, hit);
       if (!done && mounted) {
         _handling = false;
@@ -356,6 +474,11 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       }
     } catch (e) {
       debugPrint('Photo scan error: $e');
+      AnalyticsService.instance.logScanFailed(
+        type: cardTypeForMode(_mode),
+        method: AnalyticsScanMethod.gallery,
+        reason: AnalyticsScanFailure.error,
+      );
       if (mounted) context.showInfoSnackBar('cwNothingInPhoto');
     } finally {
       if (mounted && _readingPhoto) setState(() => _readingPhoto = false);
@@ -437,8 +560,10 @@ class _LiveScannerPageState extends State<LiveScannerPage>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text('cwScanTitle'.tr(),
-                      style: CwType.title.copyWith(color: night.ink)),
+                  Text(
+                    'cwScanTitle'.tr(),
+                    style: CwType.title.copyWith(color: night.ink),
+                  ),
                   const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -472,25 +597,36 @@ class _LiveScannerPageState extends State<LiveScannerPage>
                   if (!live && _state != _CamState.starting)
                     _CameraOff(
                       denied: _state == _CamState.denied,
+                      onTypeIn: _typeInstead,
                     ),
                   const Spacer(),
-                  AnimatedSwitcher(
-                    duration: CwMotion.fast,
-                    child: _StatusPill(
-                      key: ValueKey(_readingPhoto
-                          ? 'photo'
-                          : _status ?? (live ? 'idle' : _state.name)),
-                      text: _readingPhoto
-                          ? 'cwReadingPhoto'.tr()
-                          : _status ??
-                              (live
-                                  ? 'cwScanLooking'.tr()
-                                  : _state == _CamState.starting
-                                      ? 'cwCameraStarting'.tr()
-                                      : null),
-                      active: detecting || _readingPhoto,
+                  if (_stuck && live && !_readingPhoto)
+                    ScanHelpPanel(
+                      torchOn: _torch,
+                      onTorch: _toggleTorch,
+                      onRetry: _retry,
+                      onTypeIn: _typeInstead,
+                    )
+                  else
+                    AnimatedSwitcher(
+                      duration: CwMotion.fast,
+                      child: _StatusPill(
+                        key: ValueKey(
+                          _readingPhoto
+                              ? 'photo'
+                              : _status ?? (live ? 'idle' : _state.name),
+                        ),
+                        text: _readingPhoto
+                            ? 'cwReadingPhoto'.tr()
+                            : _status ??
+                                (live
+                                    ? 'cwScanLooking'.tr()
+                                    : _state == _CamState.starting
+                                        ? 'cwCameraStarting'.tr()
+                                        : null),
+                        active: detecting || _readingPhoto,
+                      ),
                     ),
-                  ),
                   SizedBox(height: size.height * 0.06),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
@@ -511,20 +647,16 @@ class _LiveScannerPageState extends State<LiveScannerPage>
                               _BottomAction(
                                 icon: CwIcons.import,
                                 label: 'cwImport'.tr(),
-                                onTap: () => openImport(context, replace: true),
+                                onTap: () {
+                                  _handedOff = true;
+                                  openImport(context, replace: true);
+                                },
                               ),
                               _BottomAction(
                                 icon: CwIcons.keyboard,
                                 label: 'cwTypeIt'.tr(),
                                 // The mode already says what's being added.
-                                onTap: () => pickManualEntry(context,
-                                    replace: true,
-                                    type: switch (_mode) {
-                                      ScanMode.auto => null,
-                                      ScanMode.card => CardLimitType.credit,
-                                      ScanMode.barcode => CardLimitType.loyalty,
-                                      ScanMode.iban => CardLimitType.iban,
-                                    }),
+                                onTap: _typeInstead,
                               ),
                             ],
                           ),
@@ -599,7 +731,9 @@ class _FramePainter extends CustomPainter {
         Path()..addRRect(rrect),
       );
       canvas.drawPath(
-          outside, Paint()..color = Colors.black.withValues(alpha: dim));
+        outside,
+        Paint()..color = Colors.black.withValues(alpha: dim),
+      );
     }
     canvas.drawRRect(
       rrect,
@@ -674,9 +808,11 @@ class _RoundIcon extends StatelessWidget {
               width: 40,
               height: 40,
               child: Center(
-                child: CwIcon(icon,
-                    size: 20,
-                    color: selected ? const Color(0xFF0B0C0F) : Colors.white),
+                child: CwIcon(
+                  icon,
+                  size: 20,
+                  color: selected ? const Color(0xFF0B0C0F) : Colors.white,
+                ),
               ),
             ),
           ),
@@ -724,7 +860,8 @@ class _BottomAction extends StatelessWidget {
 
 class _CameraOff extends StatelessWidget {
   final bool denied;
-  const _CameraOff({required this.denied});
+  final VoidCallback onTypeIn;
+  const _CameraOff({required this.denied, required this.onTypeIn});
 
   @override
   Widget build(BuildContext context) {
@@ -735,23 +872,158 @@ class _CameraOff extends StatelessWidget {
         children: [
           const CwIcon(CwIcons.camera, size: 30, color: Colors.white),
           const SizedBox(height: 10),
-          Text('cwCameraOff'.tr(),
-              textAlign: TextAlign.center,
-              style: CwType.headline.copyWith(color: night.ink)),
+          Text(
+            'cwCameraOff'.tr(),
+            textAlign: TextAlign.center,
+            style: CwType.headline.copyWith(color: night.ink),
+          ),
           const SizedBox(height: 4),
-          Text('cwCameraOffSub'.tr(),
-              textAlign: TextAlign.center,
-              style: CwType.footnote.copyWith(color: night.ink2)),
+          Text(
+            'cwCameraOffSub'.tr(),
+            textAlign: TextAlign.center,
+            style: CwType.footnote.copyWith(color: night.ink2),
+          ),
+          const SizedBox(height: 18),
+          _HelpButton(
+            label: 'cwTypeItIn'.tr(),
+            icon: CwIcons.keyboard,
+            primary: true,
+            onTap: onTypeIn,
+          ),
           if (denied) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 6),
             TextButton(
               onPressed: () => AppLockService.guard(() => openAppSettings()),
-              child: Text('openSettings'.tr(),
-                  style: CwType.callout.copyWith(
-                      color: night.accent, fontWeight: FontWeight.w700)),
+              child: Text(
+                'openSettings'.tr(),
+                style: CwType.callout.copyWith(
+                  color: night.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Shown when the camera has run a while without reading anything: what
+/// usually helps, and two ways on that are never a dead end.
+class ScanHelpPanel extends StatelessWidget {
+  final bool torchOn;
+  final VoidCallback onTorch;
+  final VoidCallback onRetry;
+  final VoidCallback onTypeIn;
+
+  const ScanHelpPanel({
+    super.key,
+    required this.torchOn,
+    required this.onTorch,
+    required this.onRetry,
+    required this.onTypeIn,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const night = CwColors.night;
+    return Container(
+      key: const ValueKey('scanHelp'),
+      margin: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1C21).withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'cwScanHelpTitle'.tr(),
+            style: CwType.headline.copyWith(color: night.ink),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'cwScanHelpTips'.tr(),
+            style: CwType.footnote.copyWith(color: night.ink2, height: 1.35),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _HelpButton(
+                  label: torchOn ? 'cwTorchOff'.tr() : 'cwTorchOn'.tr(),
+                  icon: CwIcons.flash,
+                  onTap: onTorch,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _HelpButton(
+                  label: 'tryAgain'.tr(),
+                  icon: CwIcons.scan,
+                  onTap: onRetry,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _HelpButton(
+            label: 'cwTypeItIn'.tr(),
+            icon: CwIcons.keyboard,
+            primary: true,
+            onTap: onTypeIn,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HelpButton extends StatelessWidget {
+  final String label;
+  final CwIcons icon;
+  final VoidCallback onTap;
+  final bool primary;
+
+  const _HelpButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = primary ? const Color(0xFF0B0C0F) : Colors.white;
+    return Material(
+      color: primary ? Colors.white : Colors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CwIcon(icon, size: 18, color: fg),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: CwType.callout.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -91,23 +91,28 @@ void main() {
     return home;
   }
 
-  testWidgets('empty wallet: quick start instead of a stack', (tester) async {
+  testWidgets('empty wallet: the first-card choices instead of a stack',
+      (tester) async {
+    h.analytics.clear();
     await pumpHome(tester, FakeHome());
     expect(find.text('cwEmptyTitle'.tr()), findsOneWidget);
-    expect(find.text('cwQsLoyalty'.tr()), findsOneWidget);
+    expect(find.byKey(const ValueKey('firstCardScan')), findsOneWidget);
+    expect(find.byKey(const ValueKey('firstCardManual')), findsOneWidget);
+    expect(h.analytics['first_card_prompt_shown'], {'source': 'empty_state'});
+    await tester.scrollUntilVisible(find.text('cwQsImport'.tr()), 200);
     expect(find.text('cwQsImport'.tr()), findsOneWidget);
     expect(find.byKey(const ValueKey('homeUpNext')), findsNothing);
   });
 
-  testWidgets('quick start leads with what the user said they carry',
+  testWidgets('bank card and IBAN rows lead with what the user carries',
       (tester) async {
-    UiPrefs.instance.carry.assignAll(['iban', 'cards']);
+    UiPrefs.instance.carry.assignAll(['iban']);
     addTearDown(UiPrefs.instance.carry.clear);
     await pumpHome(tester, FakeHome());
+    await tester.scrollUntilVisible(find.text('cwQsImport'.tr()), 200);
     double y(String key) => tester.getTopLeft(find.text(key.tr())).dy;
-    expect(y('cwQsCard'), lessThan(y('cwQsLoyalty')));
-    expect(y('cwQsIban'), lessThan(y('cwQsLoyalty')));
-    expect(y('cwQsLoyalty'), lessThan(y('cwQsImport')));
+    expect(y('cwQsIban'), lessThan(y('cwQsCard')));
+    expect(y('cwQsCard'), lessThan(y('cwQsImport')));
   });
 
   testWidgets('Up Next shows the card used at this hour', (tester) async {

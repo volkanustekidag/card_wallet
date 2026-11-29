@@ -15,6 +15,7 @@ import 'package:wallet_app/core/data/local_services/card_services/iban_card/iban
 import 'package:wallet_app/core/data/local_services/card_services/loyalty_card/loyalty_card_service.dart';
 import 'package:wallet_app/core/domain/models/iban_card_model/iban_card.dart';
 import 'package:wallet_app/core/services/analytics_service.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/utils/session_prompt_gate.dart';
 import 'package:wallet_app/core/utils/validators.dart';
 import 'package:wallet_app/core/extensions/snack_bars.dart';
@@ -193,6 +194,7 @@ class AddIbanCardController extends GetxController {
         unawaited(
           AnalyticsService.instance.logCardAdded(AnalyticsCardType.iban),
         );
+        AddCardFunnel.added();
         HapticFeedback.mediumImpact();
         Get.back();
         Get.context?.showSuccessSnackBar('ibanCardAddedSuccessfully');

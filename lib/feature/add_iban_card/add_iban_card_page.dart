@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide Trans;
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/domain/models/iban_card_model/iban_card.dart';
 import 'package:wallet_app/core/utils/validators.dart';
 import 'package:wallet_app/core/widgets/notes_and_tags_section.dart';
@@ -38,6 +39,7 @@ class _AddIbanCardPageState extends State<AddIbanCardPage> {
   final _holder = TextEditingController();
   final _bank = TextEditingController();
   final _swift = TextEditingController();
+  final DateTime _openedAt = AddCardFunnel.now();
 
   @override
   void initState() {
@@ -59,6 +61,9 @@ class _AddIbanCardPageState extends State<AddIbanCardPage> {
   void dispose() {
     for (final t in [_iban, _holder, _bank, _swift]) {
       t.dispose();
+    }
+    if (widget.ibanCard == null) {
+      AddCardFunnel.closed(openedAt: _openedAt, cardType: 'iban', step: 'form');
     }
     super.dispose();
   }
@@ -119,9 +124,8 @@ class _AddIbanCardPageState extends State<AddIbanCardPage> {
         button: CwButton(
           editing ? 'cwSave'.tr() : 'cwAddCard'.tr(),
           loading: _c.isLoading.value,
-          onPressed: _c.canSave && !_c.isLoading.value
-              ? () => _c.saveCard()
-              : null,
+          onPressed:
+              _c.canSave && !_c.isLoading.value ? () => _c.saveCard() : null,
         ),
         children: [
           CwField(

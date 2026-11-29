@@ -18,11 +18,11 @@ import 'package:wallet_app/feature/home/widgets/home_order.dart';
 import 'package:wallet_app/feature/home/widgets/sections/wallet_item.dart';
 import 'package:wallet_app/feature/home/widgets/sheets/credit_card_reminder_sheet.dart';
 import 'package:wallet_app/feature/scanner/add_flows.dart';
+import 'package:wallet_app/feature/scanner/first_card.dart';
 import 'package:wallet_app/feature/scanner/scan_analyzer.dart';
 import 'package:wallet_app/feature/search/wallet_search_page.dart';
 import 'package:wallet_app/ui/navigation/card_hero.dart';
 import 'package:wallet_app/ui/card/card_face.dart';
-import 'package:wallet_app/ui/card/card_material.dart';
 import 'package:wallet_app/ui/card/wallet_card_faces.dart';
 import 'package:wallet_app/ui/components/cw_button.dart';
 import 'package:wallet_app/ui/components/cw_list.dart';
@@ -1096,90 +1096,44 @@ class _AddFab extends StatelessWidget {
   }
 }
 
-/// First-run / zero-card home: one obvious action plus quick start rows.
+/// First-run / zero-card home: never empty. The same first-card choices as
+/// the onboarding's last step (the country's best-known brands, "Scan the
+/// barcode", "Type it in"), then a bank card, an IBAN or an import.
 class _EmptyWallet extends StatelessWidget {
   const _EmptyWallet();
 
   @override
   Widget build(BuildContext context) {
     final c = CwColors.of(context);
-    final dash = c.ink.withValues(alpha: 0.13);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 300,
-          child: Stack(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Positioned(
-                left: 48,
-                right: 48,
-                top: 28,
-                height: 170,
-                child: _DashedCard(color: dash),
+              Text(
+                'cwEmptyTitle'.tr(),
+                key: const ValueKey('homeEmptyAdd'),
+                style: CwType.title.copyWith(color: c.ink, fontSize: 24),
               ),
-              Positioned(
-                left: 64,
-                right: 64,
-                top: 52,
-                height: 170,
-                child: _DashedCard(color: dash.withValues(alpha: 0.09)),
-              ),
-              Positioned(
-                left: 30,
-                right: 30,
-                top: 92,
-                height: 196,
-                child: GestureDetector(
-                  key: const ValueKey('homeEmptyAdd'),
-                  onTap: () => openScanner(),
-                  child: CardFace(
-                    material: CardMaterial.of(11),
-                    interactive: true,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const CwIcon(CwIcons.plus,
-                              size: 30, color: Colors.white),
-                          const SizedBox(height: 8),
-                          Text(
-                            'cwEmptyTitle'.tr(),
-                            textAlign: TextAlign.center,
-                            style:
-                                CwType.headline.copyWith(color: Colors.white),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'cwEmptySub'.tr(),
-                            textAlign: TextAlign.center,
-                            style: CwType.footnote.copyWith(
-                                color: Colors.white.withValues(alpha: 0.65)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 4),
+              Text('cwEmptySub'.tr(),
+                  style: CwType.callout.copyWith(color: c.ink2)),
+              const SizedBox(height: 18),
+              const FirstCardPanel(source: 'empty_state'),
             ],
           ),
         ),
-        CwSectionHeader('cwQuickStart'.tr()),
+        const SizedBox(height: 8),
+        CwSectionHeader('cwOrAdd'.tr()),
         // What the user said they carry (onboarding) comes first.
         Obx(() {
           final carry = UiPrefs.instance.carry;
+          Future<void> add(Future<void> Function() flow) =>
+              runFirstCardFlow(context, flow);
           final rows = <(String, Widget)>[
-            (
-              'loyalty',
-              CwRow(
-                leading: CwIconTile(CwIcons.barcode, color: c.ok),
-                title: 'cwQsLoyalty'.tr(),
-                subtitle: 'cwQsLoyaltySub'.tr(),
-                chevron: true,
-                onTap: () => openScanner(mode: ScanMode.barcode),
-              ),
-            ),
             (
               'cards',
               CwRow(
@@ -1187,7 +1141,7 @@ class _EmptyWallet extends StatelessWidget {
                 title: 'cwQsCard'.tr(),
                 subtitle: 'cwQsCardSub'.tr(),
                 chevron: true,
-                onTap: () => openScanner(mode: ScanMode.card),
+                onTap: () => add(() => openScanner(mode: ScanMode.card)),
               ),
             ),
             (
@@ -1198,17 +1152,14 @@ class _EmptyWallet extends StatelessWidget {
                 title: 'cwQsIban'.tr(),
                 subtitle: 'cwQsIbanSub'.tr(),
                 chevron: true,
-                onTap: () => openScanner(mode: ScanMode.iban),
+                onTap: () => add(() => openScanner(mode: ScanMode.iban)),
               ),
             ),
           ];
-          bool carried(String kind) =>
-              carry.contains(kind) ||
-              (kind == 'loyalty' && carry.contains('members'));
           return CwGroup(
             children: [
-              for (final r in rows.where((r) => carried(r.$1))) r.$2,
-              for (final r in rows.where((r) => !carried(r.$1))) r.$2,
+              for (final r in rows.where((r) => carry.contains(r.$1))) r.$2,
+              for (final r in rows.where((r) => !carry.contains(r.$1))) r.$2,
               CwRow(
                 leading: CwIconTile(CwIcons.import, color: c.warn),
                 title: 'cwQsImport'.tr(),
@@ -1222,41 +1173,4 @@ class _EmptyWallet extends StatelessWidget {
       ],
     );
   }
-}
-
-class _DashedCard extends StatelessWidget {
-  final Color color;
-  const _DashedCard({required this.color});
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _DashPainter(color));
-}
-
-class _DashPainter extends CustomPainter {
-  final Color color;
-  _DashPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      const Radius.circular(CwRadius.l),
-    );
-    final path = Path()..addRRect(rrect);
-    for (final metric in path.computeMetrics()) {
-      double d = 0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + 7), paint);
-        d += 13;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashPainter old) => old.color != color;
 }

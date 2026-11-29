@@ -45,6 +45,47 @@ class CardReminderService {
 
   Stream<CardReminderPayload> get reminderPayloads => _payloadController.stream;
 
+  /// Payload of the one "add your first card" reminder.
+  static const String firstCardPayload = 'first-card';
+  static const int _firstCardId = 0x46435244; // "FCRD"
+
+  final StreamController<void> _firstCardOpened =
+      StreamController<void>.broadcast();
+  bool _firstCardOpenPending = false;
+
+  /// The first-card reminder was tapped (while the app ran).
+  Stream<void> get firstCardReminderTaps => _firstCardOpened.stream;
+
+  /// True once if the app was opened from the first-card reminder.
+  bool takeFirstCardReminderOpen() {
+    final pending = _firstCardOpenPending;
+    _firstCardOpenPending = false;
+    return pending;
+  }
+
+  /// Schedules the one first-card reminder at [at]. Never asks for the
+  /// notification permission: false (and nothing scheduled) without it.
+  Future<bool> scheduleFirstCardReminder({
+    required DateTime at,
+    required String title,
+    required String body,
+  }) async {
+    if (!await notificationsEnabled()) return false;
+    await _schedule(
+      id: _firstCardId,
+      title: title,
+      body: body,
+      scheduledAt: at,
+      payload: firstCardPayload,
+    );
+    return true;
+  }
+
+  Future<void> cancelFirstCardReminder() async {
+    await init();
+    await _notifications.cancel(_firstCardId);
+  }
+
   CardReminderPayload? takePendingPayload() {
     final payload = _pendingPayload;
     _pendingPayload = null;
@@ -200,6 +241,11 @@ class CardReminderService {
   }
 
   void _rememberPayload(String? rawPayload) {
+    if (rawPayload == firstCardPayload) {
+      _firstCardOpenPending = true;
+      _firstCardOpened.add(null);
+      return;
+    }
     final payload = CardReminderPayload.tryParse(rawPayload);
     if (payload == null) return;
     _pendingPayload = payload;

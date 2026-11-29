@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:wallet_app/core/controllers/auth_controller.dart';
 import 'package:wallet_app/core/domain/models/credit_card_model/credit_card.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
+import 'package:wallet_app/core/services/analytics_service.dart';
 import 'package:wallet_app/core/services/card_reminder_service.dart';
 import 'package:wallet_app/core/utils/data_reset_notice.dart';
 import 'package:wallet_app/feature/auth/pin_action_page.dart';
@@ -28,6 +30,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final HomeController _homeController;
   StreamSubscription<CardReminderPayload>? _reminderTapSub;
+  StreamSubscription<void>? _firstCardTapSub;
   DateTime? _lastBackPressTime;
   bool _isReminderSheetOpen = false;
 
@@ -38,7 +41,15 @@ class _HomePageState extends State<HomePage> {
     _reminderTapSub = CardReminderService().reminderPayloads.listen(
           _openReminderPayload,
         );
+    // The first-card reminder lands here, on the empty wallet's prompt.
+    _firstCardTapSub = CardReminderService()
+        .firstCardReminderTaps
+        .listen((_) => _firstCardReminderOpened());
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (CardReminderService().takeFirstCardReminderOpen()) {
+        _firstCardReminderOpened();
+      }
+      unawaited(_cancelFirstCardReminderIfCards());
       final payload = CardReminderService().takePendingPayload();
       if (payload != null) {
         _openReminderPayload(payload);
@@ -46,6 +57,20 @@ class _HomePageState extends State<HomePage> {
       _maybeShowRecoveryPinResetPrompt();
       unawaited(_showStartupPrompts());
     });
+  }
+
+  void _firstCardReminderOpened() {
+    CardReminderService().takeFirstCardReminderOpen();
+    unawaited(AnalyticsService.instance.logFirstCardReminderOpened());
+  }
+
+  /// Cards that came in without an add flow (an import, a restore) still
+  /// make the first-card reminder pointless.
+  Future<void> _cancelFirstCardReminderIfCards() async {
+    await _homeController.ensureLoaded();
+    if (_homeController.walletItems.isNotEmpty) {
+      unawaited(FirstCardReminder.cancel());
+    }
   }
 
   Future<void> _showStartupPrompts() async {
@@ -87,6 +112,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     _reminderTapSub?.cancel();
+    _firstCardTapSub?.cancel();
     super.dispose();
   }
 

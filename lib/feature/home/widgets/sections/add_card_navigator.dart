@@ -4,6 +4,7 @@ import 'package:get/get.dart' hide Trans;
 import 'package:wallet_app/core/controllers/premium_controller.dart';
 import 'package:wallet_app/core/dialogs/card_limit_dialog.dart';
 import 'package:wallet_app/core/enums/card_limit_type.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/feature/home/controller/home_controller.dart';
 
 /// Centralised "navigate to add-card" with the premium-limit gate.
@@ -15,6 +16,14 @@ Future<void> goToAddCard({
   required CardLimitType type,
 }) async {
   HapticFeedback.lightImpact();
+  AddCardFunnel.started(
+    cardType: switch (type) {
+      CardLimitType.credit => 'credit',
+      CardLimitType.iban => 'iban',
+      CardLimitType.loyalty => 'loyalty',
+    },
+    method: 'manual',
+  );
   final premium = Get.find<PremiumController>();
   final count = await premium.getStoredCardCount(type);
 

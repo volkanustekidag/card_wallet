@@ -13,6 +13,7 @@ import 'package:wallet_app/core/data/local_services/card_services/iban_card/iban
 import 'package:wallet_app/core/data/local_services/card_services/loyalty_card/loyalty_card_service.dart';
 import 'package:wallet_app/core/domain/models/credit_card_model/credit_card.dart';
 import 'package:wallet_app/core/services/analytics_service.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/utils/session_prompt_gate.dart';
 import 'package:wallet_app/core/utils/card_number_layout.dart';
 import 'package:wallet_app/core/utils/validators.dart';
@@ -235,6 +236,7 @@ class AddCreditCardController extends GetxController {
         unawaited(
           AnalyticsService.instance.logCardAdded(AnalyticsCardType.credit),
         );
+        AddCardFunnel.added();
         HapticFeedback.mediumImpact();
         Get.back();
         Get.context?.showSuccessSnackBar("creditCardAddedSuccessfully".tr());

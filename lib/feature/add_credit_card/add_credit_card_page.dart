@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide Trans;
+import 'package:wallet_app/core/services/add_card_funnel.dart';
 import 'package:wallet_app/core/domain/models/credit_card_model/credit_card.dart';
 import 'package:wallet_app/core/utils/card_number_layout.dart';
 import 'package:wallet_app/core/widgets/notes_and_tags_section.dart';
@@ -44,6 +45,7 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
   final _holder = TextEditingController();
   final _bank = TextEditingController();
   final _dueDay = TextEditingController();
+  final DateTime _openedAt = AddCardFunnel.now();
 
   @override
   void initState() {
@@ -67,6 +69,10 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
   void dispose() {
     for (final t in [_number, _expiry, _holder, _bank, _dueDay]) {
       t.dispose();
+    }
+    if (widget.creditCard == null) {
+      AddCardFunnel.closed(
+          openedAt: _openedAt, cardType: 'credit', step: 'form');
     }
     super.dispose();
   }
@@ -277,8 +283,8 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
                         selected: card.paymentReminderDaysBefore,
                         label: (d) =>
                             d == 0 ? 'cwSameDay'.tr() : 'cwDaysShort'.plural(d),
-                        onSelected: (d) => _c.updateCardField(
-                            'paymentReminderDaysBefore', d),
+                        onSelected: (d) =>
+                            _c.updateCardField('paymentReminderDaysBefore', d),
                       ),
                     ],
                   ),

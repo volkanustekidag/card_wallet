@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:wallet_app/core/controllers/premium_controller.dart';
 import 'package:wallet_app/core/enums/card_limit_type.dart';
+import 'package:wallet_app/core/services/add_card_funnel.dart';
+import 'package:wallet_app/core/services/analytics_service.dart';
 import 'package:wallet_app/feature/home/controller/home_controller.dart';
 import 'package:wallet_app/core/router/getx_bindings.dart';
 import 'package:wallet_app/feature/add_credit_card/add_credit_card_page.dart';
@@ -18,8 +20,17 @@ import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
 
+/// The card type a scanner mode adds, for analytics.
+String cardTypeForMode(ScanMode mode) => switch (mode) {
+      ScanMode.auto => AnalyticsCardType.any,
+      ScanMode.card => AnalyticsCardType.credit,
+      ScanMode.barcode => AnalyticsCardType.loyalty,
+      ScanMode.iban => AnalyticsCardType.iban,
+    };
+
 /// The one "+" of the app: opens the live scanner.
 Future<void> openScanner({ScanMode mode = ScanMode.auto}) async {
+  AddCardFunnel.started(cardType: cardTypeForMode(mode), method: 'scan');
   await Get.to<void>(
     () => LiveScannerPage(initialMode: mode),
     fullscreenDialog: true,
@@ -83,6 +94,8 @@ String? freeSlotsLine(CardLimitType type) {
 /// added (a mode other than auto).
 Future<void> pickManualEntry(BuildContext context,
     {bool replace = false, CardLimitType? type}) async {
+  final asked = type == null;
+  final openedAt = AddCardFunnel.now();
   type ??= await showCwSheet<CardLimitType>(
     context,
     builder: (sheet) {
@@ -131,7 +144,15 @@ Future<void> pickManualEntry(BuildContext context,
     },
   );
   final chosen = type;
-  if (chosen == null) return;
+  if (chosen == null) {
+    if (asked) {
+      AddCardFunnel.closed(
+          openedAt: openedAt,
+          cardType: AnalyticsCardType.any,
+          step: 'type_pick');
+    }
+    return;
+  }
   if (replace && context.mounted) Navigator.of(context).pop();
   final ctx = Get.context;
   if (ctx == null || !ctx.mounted) return;
