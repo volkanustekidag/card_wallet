@@ -317,54 +317,54 @@
         }
       }
     },
-    "Deckard" : {
+    "CardWallet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckard"
+            "value" : "CardWallet"
           }
         }
       }

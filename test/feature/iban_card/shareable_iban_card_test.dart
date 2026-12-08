@@ -84,7 +84,7 @@ void main() {
     expect(find.textContaining('Ayşe Gülşen'), findsOneWidget);
     expect(find.text('SWIFT'), findsNothing);
     expect(find.byType(QrImageView), findsNothing);
-    expect(find.text('Deckard'), findsOneWidget);
+    expect(find.text('CardWallet'), findsOneWidget);
   });
 
   testWidgets('premium image carries the QR and SWIFT', (tester) async {

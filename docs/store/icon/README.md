@@ -1,7 +1,8 @@
 # App icon
 
-Option A "Deste" (tangerine, card stack). Masters come from
-`.context/design/v2/icon_render.html` (SVG, rendered at 1024 px).
+Option D: the old CardWallet wallet (blue, beige card, turquoise snap), full
+bleed. Drawn by `tools/store_shots/icon_mockups.py` (`option_d`) and written
+everywhere by `python3 tools/store_shots/export_app_icon.py`.
 
 | File | Where it goes |
 |---|---|
