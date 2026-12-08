@@ -55,14 +55,32 @@ platform :ios do
       force: true
     )
   end
+
+  desc "Screenshots only (iPhone 6.9\" + Watch) to the editable version; no texts"
+  lane :screenshots do |options|
+    deliver(
+      api_key_path: ENV.fetch("ASC_API_KEY_PATH"),
+      app_version: options[:version] || VERSION_NAME,
+      screenshots_path: stage("screenshots", IOS_MIRRORS),
+      metadata_path: Dir.mktmpdir("deckard-no-text"),
+      skip_metadata: true,
+      skip_binary_upload: true,
+      skip_app_version_update: true,
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
 end
 
 platform :ios do
-  desc "Upload build/ios/ipa/Deckard.ipa to App Store Connect (TestFlight processing; no submission)"
+  desc "Upload the IPA in build/ios/ipa to App Store Connect (TestFlight processing; no submission)"
   lane :upload_build do
     upload_to_testflight(
       api_key_path: ENV.fetch("ASC_API_KEY_PATH"),
-      ipa: "build/ios/ipa/Deckard.ipa",
+      ipa: Dir["../build/ios/ipa/*.ipa"].first.sub("../", ""),
       skip_waiting_for_build_processing: true,
       skip_submission: true,
       distribute_external: false
@@ -114,6 +132,40 @@ platform :android do
       skip_upload_changelogs: true,
       version_code: options[:version_code] || VERSION_CODE,
       changes_not_sent_for_review: !options[:send]
+    )
+  end
+
+  desc "Upload the phone AAB to the internal track; no texts or images"
+  lane :internal do
+    supply(
+      json_key: ENV.fetch("PLAY_JSON_KEY"),
+      aab: "build/app/outputs/bundle/release/app-release.aab",
+      track: "internal",
+      release_status: "completed",
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Phone screenshots and the feature graphic only; no texts, icon or tablet slots"
+  lane :images do
+    meta = Dir.mktmpdir("deckard-play-images")
+    Dir.glob("metadata/android/*/images").each do |images|
+      to = "#{meta}/#{File.basename(File.dirname(images))}/images"
+      FileUtils.mkdir_p(to)
+      FileUtils.cp_r("#{images}/phoneScreenshots", to)
+      FileUtils.cp("#{images}/featureGraphic.png", to)
+    end
+    supply(
+      json_key: ENV.fetch("PLAY_JSON_KEY"),
+      metadata_path: meta,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      changes_not_sent_for_review: true
     )
   end
 

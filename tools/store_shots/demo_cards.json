@@ -1,0 +1,476 @@
+{
+ "us": {
+  "holder": "Alex Morgan",
+  "bank": [
+   "Everyday",
+   "Travel Card"
+  ],
+  "cards": [
+   [
+    "Brewhouse Coffee",
+    "#006241"
+   ],
+   [
+    "Redline Market",
+    "#CC0000"
+   ],
+   [
+    "Glow Beauty",
+    "#F26822"
+   ],
+   [
+    "Voltage Electronics",
+    "#0046BE"
+   ],
+   [
+    "FreshWay Grocers",
+    "#0F4C81"
+   ]
+  ],
+  "iban": null
+ },
+ "de": {
+  "holder": "Lena Fischer",
+  "bank": [
+   "Girokarte",
+   "Kreditkarte"
+  ],
+  "cards": [
+   [
+    "Frischmarkt",
+    "#CC071E"
+   ],
+   [
+    "Blauhaus Drogerie",
+    "#002878"
+   ],
+   [
+    "Punktwelt",
+    "#003EAA"
+   ],
+   [
+    "Duftkontor",
+    "#1A1A1A"
+   ],
+   [
+    "Kornfeld",
+    "#FFD400"
+   ]
+  ],
+  "iban": [
+   "Girokonto",
+   "DE89 3704 0044 0532 0130 00"
+  ]
+ },
+ "tr": {
+  "holder": "Ayşe Yılmaz",
+  "bank": [
+   "Maaş kartı",
+   "Altın kart"
+  ],
+  "cards": [
+   [
+    "Bereket Market",
+    "#FF6600"
+   ],
+   [
+    "Kahve Durağı",
+    "#5A2D0C"
+   ],
+   [
+    "Kitapsever",
+    "#E30613"
+   ],
+   [
+    "Moda Sokak",
+    "#0047BA"
+   ],
+   [
+    "Işıltı Kozmetik",
+    "#00A0AF"
+   ]
+  ],
+  "iban": [
+   "Maaş hesabı",
+   "TR33 0006 1005 1978 6457 8413 26"
+  ]
+ },
+ "fr": {
+  "holder": "Camille Laurent",
+  "bank": [
+   "Carte courante",
+   "Carte Gold"
+  ],
+  "cards": [
+   [
+    "Marché Bleu",
+    "#004E9F"
+   ],
+   [
+    "Épicerie du Port",
+    "#E2001A"
+   ],
+   [
+    "Pages & Ondes",
+    "#E1A925"
+   ],
+   [
+    "Maison Éclat",
+    "#1A1A1A"
+   ],
+   [
+    "Jardin Vert",
+    "#78BE20"
+   ]
+  ],
+  "iban": [
+   "Compte courant",
+   "FR76 3000 6000 0112 3456 7890 189"
+  ]
+ },
+ "es": {
+  "holder": "Lucía Martín",
+  "bank": [
+   "Tarjeta diaria",
+   "Tarjeta Oro"
+  ],
+  "cards": [
+   [
+    "Mercado Sol",
+    "#00873D"
+   ],
+   [
+    "Plaza Azul",
+    "#004E9F"
+   ],
+   [
+    "Ahorro Diario",
+    "#E30613"
+   ],
+   [
+    "Ruta Gasolinera",
+    "#FF8200"
+   ],
+   [
+    "Perfumería Brisa",
+    "#1A1A1A"
+   ]
+  ],
+  "iban": [
+   "Cuenta nómina",
+   "ES91 2100 0418 4502 0005 1332"
+  ]
+ },
+ "it": {
+  "holder": "Giulia Rossi",
+  "bank": [
+   "Carta conto",
+   "Carta Oro"
+  ],
+  "cards": [
+   [
+    "Mercato Azzurro",
+    "#1E6CB5"
+   ],
+   [
+    "Spesa Rossa",
+    "#E30613"
+   ],
+   [
+    "Benzina Sole",
+    "#FFD100"
+   ],
+   [
+    "Casa & Giardino",
+    "#78BE20"
+   ],
+   [
+    "Profumi Luna",
+    "#1A1A1A"
+   ]
+  ],
+  "iban": [
+   "Conto corrente",
+   "IT60 X054 2811 1010 0000 0123 456"
+  ]
+ },
+ "nl": {
+  "holder": "Sanne de Vries",
+  "bank": [
+   "Betaalpas",
+   "Creditcard"
+  ],
+  "cards": [
+   [
+    "Poldermarkt",
+    "#00ADE6"
+   ],
+   [
+    "Zonnebloem Super",
+    "#FFD200"
+   ],
+   [
+    "Tulp Warenhuis",
+    "#E2001A"
+   ],
+   [
+    "Huis & Haard",
+    "#0058A3"
+   ],
+   [
+    "Parfumerie Duin",
+    "#1A1A1A"
+   ]
+  ],
+  "iban": [
+   "Betaalrekening",
+   "NL91 ABNA 0417 1643 00"
+  ]
+ },
+ "pl": {
+  "holder": "Anna Kowalska",
+  "bank": [
+   "Karta debetowa",
+   "Karta kredytowa"
+  ],
+  "cards": [
+   [
+    "Sklep Kropla",
+    "#00A651"
+   ],
+   [
+    "Rynek Czerwony",
+    "#E30613"
+   ],
+   [
+    "Niebieski Koszyk",
+    "#0050AA"
+   ],
+   [
+    "Perfumeria Lilia",
+    "#1A1A1A"
+   ],
+   [
+    "Księgarnia Strona",
+    "#E30613"
+   ]
+  ],
+  "iban": [
+   "Konto osobiste",
+   "PL61 1090 1014 0000 0712 1981 2874"
+  ]
+ },
+ "br": {
+  "holder": "Ana Souza",
+  "bank": [
+   "Cartão do dia",
+   "Cartão Gold"
+  ],
+  "cards": [
+   [
+    "Mercado Ipê",
+    "#00843D"
+   ],
+   [
+    "Pontos Brisa",
+    "#E5007E"
+   ],
+   [
+    "Farmácia Vida",
+    "#E30613"
+   ],
+   [
+    "Milhas Sol",
+    "#FF6600"
+   ],
+   [
+    "Posto Caju",
+    "#FFD200"
+   ]
+  ],
+  "iban": null
+ },
+ "gb": {
+  "holder": "Oliver Bennett",
+  "bank": [
+   "Current account",
+   "Credit card"
+  ],
+  "cards": [
+   [
+    "Thistle Grocers",
+    "#00539F"
+   ],
+   [
+    "Kettle Chemist",
+    "#05054B"
+   ],
+   [
+    "Orbit Rewards",
+    "#5A2D82"
+   ],
+   [
+    "Harvest Market",
+    "#F06C00"
+   ],
+   [
+    "Copper Kettle Coffee",
+    "#6F1D1B"
+   ]
+  ],
+  "iban": null
+ },
+ "mx": {
+  "holder": "Sofía Hernández",
+  "bank": [
+   "Tarjeta de débito",
+   "Tarjeta de crédito"
+  ],
+  "cards": [
+   [
+    "Tienda Nopal",
+    "#E30613"
+   ],
+   [
+    "Súper Azteca",
+    "#0071CE"
+   ],
+   [
+    "Casa Jacaranda",
+    "#E10098"
+   ],
+   [
+    "Muebles Sol",
+    "#FFD100"
+   ],
+   [
+    "Vuela Puntos",
+    "#00205B"
+   ]
+  ],
+  "iban": null
+ },
+ "pt": {
+  "holder": "Inês Costa",
+  "bank": [
+   "Cartão de débito",
+   "Cartão de crédito"
+  ],
+  "cards": [
+   [
+    "Mercado Atlântico",
+    "#E30613"
+   ],
+   [
+    "Horta Doce",
+    "#76B82A"
+   ],
+   [
+    "Tecno Ria",
+    "#C8102E"
+   ],
+   [
+    "Livraria Farol",
+    "#E1A925"
+   ],
+   [
+    "Posto Brisa",
+    "#FF8200"
+   ]
+  ],
+  "iban": [
+   "Conta à ordem",
+   "PT50 0002 0123 1234 5678 9015 4"
+  ]
+ },
+ "au": {
+  "holder": "Chloe Wilson",
+  "bank": [
+   "Everyday account",
+   "Credit card"
+  ],
+  "cards": [
+   [
+    "Harbour Fresh",
+    "#00843D"
+   ],
+   [
+    "Red Gum Market",
+    "#E01A22"
+   ],
+   [
+    "Wattle Points",
+    "#00A3E0"
+   ],
+   [
+    "Eucalypt Chemist",
+    "#1A1A1A"
+   ],
+   [
+    "Koala Air Rewards",
+    "#E40000"
+   ]
+  ],
+  "iban": null
+ },
+ "ca": {
+  "holder": "Liam Tremblay",
+  "bank": [
+   "Chequing account",
+   "Credit card"
+  ],
+  "cards": [
+   [
+    "Maple Brew",
+    "#C8102E"
+   ],
+   [
+    "Northern Points",
+    "#1A1A1A"
+   ],
+   [
+    "Aurora Miles",
+    "#00A3E0"
+   ],
+   [
+    "Pine Grocers",
+    "#00843D"
+   ],
+   [
+    "Hardware North",
+    "#E31837"
+   ]
+  ],
+  "iban": null
+ },
+ "cf": {
+  "holder": "Émilie Tremblay",
+  "bank": [
+   "Compte chèques",
+   "Carte de crédit"
+  ],
+  "cards": [
+   [
+    "Érable Café",
+    "#C8102E"
+   ],
+   [
+    "Points Boréal",
+    "#1A1A1A"
+   ],
+   [
+    "Milles Aurore",
+    "#00A3E0"
+   ],
+   [
+    "Épicerie Sapin",
+    "#00843D"
+   ],
+   [
+    "Quincaillerie Nord",
+    "#E31837"
+   ]
+  ],
+  "iban": null
+ }
+}

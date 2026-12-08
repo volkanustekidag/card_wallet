@@ -254,9 +254,9 @@ def font(weight, size):
 
 
 NAMES = {
-    'en': ('Deckard: Loyalty Card Wallet', 'Rewards, credit & store cards'),
-    'tr': ('Deckard: IBAN ve Kart Cüzdanı', 'Sadakat, kredi kartı ve barkod'),
-    'fr': ('Deckard : Cartes de fidélité', 'Cartes bancaires, RIB, codes'),
+    'en': ('CardWallet: Loyalty Card Wallet', 'Rewards, credit & store cards'),
+    'tr': ('CardWallet: IBAN ve Kart Cüzdanı', 'Sadakat, kredi kartı ve barkod'),
+    'fr': ('CardWallet : Cartes de fidélité', 'Cartes bancaires, RIB, codes'),
 }
 GET = {'en': 'Get', 'tr': 'Al', 'fr': 'Obtenir'}
 
