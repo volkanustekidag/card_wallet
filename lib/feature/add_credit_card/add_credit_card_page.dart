@@ -72,7 +72,10 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
     }
     if (widget.creditCard == null) {
       AddCardFunnel.closed(
-          openedAt: _openedAt, cardType: 'credit', step: 'form');
+          openedAt: _openedAt,
+          cardType: 'credit',
+          step: 'form',
+          reason: _c.abandonReason());
     }
     super.dispose();
   }

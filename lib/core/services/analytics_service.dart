@@ -224,13 +224,15 @@ class AnalyticsService {
       );
 
   /// [step]: where it was left: `type_pick`, `scan` or `form`.
+  /// [reason]: see [AbandonReason].
   Future<void> logAddCardAbandoned({
     required String cardType,
     required String step,
+    required String reason,
   }) =>
       logEvent(
         AnalyticsEvents.addCardAbandoned,
-        params: {'card_type': cardType, 'step': step},
+        params: {'card_type': cardType, 'step': step, 'reason': reason},
       );
 
   Future<void> logFirstCardReminderSent() =>

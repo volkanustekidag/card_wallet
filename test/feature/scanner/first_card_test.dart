@@ -28,15 +28,26 @@ void main() {
   group('add-card funnel', () {
     test('a screen closed without a card is an abandoned add', () {
       final opened = AddCardFunnel.now();
-      AddCardFunnel.closed(openedAt: opened, cardType: 'loyalty', step: 'form');
-      expect(h.analytics['add_card_abandoned'],
-          {'card_type': 'loyalty', 'step': 'form'});
+      AddCardFunnel.closed(
+          openedAt: opened,
+          cardType: 'loyalty',
+          step: 'form',
+          reason: AbandonReason.missing('barcode'));
+      expect(h.analytics['add_card_abandoned'], {
+        'card_type': 'loyalty',
+        'step': 'form',
+        'reason': 'missing_barcode',
+      });
     });
 
     test('a card saved meanwhile is not', () {
       final opened = AddCardFunnel.now();
       AddCardFunnel.added();
-      AddCardFunnel.closed(openedAt: opened, cardType: 'loyalty', step: 'scan');
+      AddCardFunnel.closed(
+          openedAt: opened,
+          cardType: 'loyalty',
+          step: 'scan',
+          reason: AbandonReason.closed);
       expect(h.analytics.containsKey('add_card_abandoned'), isFalse);
     });
 

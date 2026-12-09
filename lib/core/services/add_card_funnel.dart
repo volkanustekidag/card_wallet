@@ -43,16 +43,57 @@ class AddCardFunnel {
   }
 
   /// A screen opened at [openedAt] is closing: reports it abandoned unless a
-  /// card was saved meanwhile. [step]: `type_pick`, `scan` or `form`.
+  /// card was saved meanwhile. [step]: `type_pick`, `scan` or `form`;
+  /// [reason]: where it stood ([AbandonReason]).
   static void closed({
     required DateTime openedAt,
     required String cardType,
     required String step,
+    required String reason,
   }) {
     if (addedSince(openedAt)) return;
-    unawaited(AnalyticsService.instance
-        .logAddCardAbandoned(cardType: cardType, step: step));
+    unawaited(AnalyticsService.instance.logAddCardAbandoned(
+        cardType: cardType, step: step, reason: reason));
   }
+}
+
+/// Where an add-card screen stood when it closed without a card, for
+/// `add_card_abandoned`'s `reason`.
+class AbandonReason {
+  AbandonReason._();
+
+  /// A form with nothing typed in.
+  static const empty = 'empty';
+
+  /// A form the save button was waiting on: the first required field that
+  /// is missing or incomplete (`missing_number`, `missing_name`…).
+  static String missing(String field) => 'missing_$field';
+
+  /// A complete form, never saved.
+  static const notSaved = 'not_saved';
+
+  /// Save was tapped and stopped by the free plan's limit.
+  static const limit = 'limit';
+
+  /// Save was tapped and a soft check (card number, expiry, IBAN) was
+  /// answered "go back".
+  static const warningDeclined = 'warning_declined';
+
+  /// Save was tapped; the barcode doesn't fit its format and wasn't changed.
+  static const invalidBarcode = 'invalid_barcode';
+
+  /// Save was tapped and failed with an error.
+  static const saveError = 'save_error';
+
+  /// The scanner: the "can't read it" help had come up.
+  static const noRead = 'no_read';
+
+  /// The scanner: no camera permission, or no camera.
+  static const cameraDenied = 'camera_denied';
+  static const cameraUnavailable = 'camera_unavailable';
+
+  /// Closed before anything else happened (scanner, "what are you adding").
+  static const closed = 'closed';
 }
 
 /// One local notification, 24 hours after onboarding, for people who left

@@ -149,7 +149,8 @@ Future<void> pickManualEntry(BuildContext context,
       AddCardFunnel.closed(
           openedAt: openedAt,
           cardType: AnalyticsCardType.any,
-          step: 'type_pick');
+          step: 'type_pick',
+          reason: AbandonReason.closed);
     }
     return;
   }

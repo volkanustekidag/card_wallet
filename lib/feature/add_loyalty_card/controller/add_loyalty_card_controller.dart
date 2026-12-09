@@ -50,6 +50,20 @@ class AddLoyaltyCardController extends GetxController {
         (c.barcode.trim().isNotEmpty || c.frontPhoto != null);
   }
 
+  /// Where the form stood, for `add_card_abandoned` when it closes without
+  /// a card: what stopped the last save, or the first required field the
+  /// save button is still waiting on.
+  String abandonReason() {
+    final block = saveBlock;
+    if (block != null) return block;
+    final c = currentCard.value;
+    final hasCode = c.barcode.trim().isNotEmpty || c.frontPhoto != null;
+    if (c.name.trim().isEmpty && !hasCode) return AbandonReason.empty;
+    if (!hasCode) return AbandonReason.missing('barcode');
+    if (c.name.trim().isEmpty) return AbandonReason.missing('name');
+    return AbandonReason.notSaved;
+  }
+
   void setPhoto({required bool front, String? id}) {
     if (id != null) _newPhotos.add(id);
     updateField(front ? 'frontPhoto' : 'backPhoto', id);
@@ -75,8 +89,13 @@ class AddLoyaltyCardController extends GetxController {
     }
   }
 
+  /// Why the last save stopped short ([AbandonReason]); null when it
+  /// wasn't tapped since the form opened, or went through.
+  String? saveBlock;
+
   void initializeForCreate() {
     _originalCard = null;
+    saveBlock = null;
     currentCard.value = LoyaltyCard(
       id: _uuid.v4(),
       name: '',
@@ -236,10 +255,14 @@ class AddLoyaltyCardController extends GetxController {
     var saved = false;
     // Ignore a second tap that lands before the button rebuilds disabled.
     if (isLoading.value) return false;
+    saveBlock = null;
     try {
       isLoading.value = true;
       final wasEditMode = isEditMode.value;
-      if (!await _resolveInvalidBarcode()) return false;
+      if (!await _resolveInvalidBarcode()) {
+        saveBlock = AbandonReason.invalidBarcode;
+        return false;
+      }
       await _service.openBox();
 
       if (!wasEditMode) {
@@ -248,12 +271,16 @@ class AddLoyaltyCardController extends GetxController {
         if (!premium.canAddMoreLoyaltyCards(count)) {
           final ctx = Get.context;
           if (ctx == null) {
+            saveBlock = AbandonReason.limit;
             Get.toNamed('/premium');
             return false;
           }
           final unlocked =
               await showCardLimitDialog(ctx, CardLimitType.loyalty);
-          if (!unlocked) return false;
+          if (!unlocked) {
+            saveBlock = AbandonReason.limit;
+            return false;
+          }
         }
       }
 
@@ -318,6 +345,7 @@ class AddLoyaltyCardController extends GetxController {
         }
       }
     } catch (e) {
+      saveBlock = AbandonReason.saveError;
       debugPrint('Error saving loyalty card: $e');
       Get.context?.showErrorSnackBar('failedToSaveLoyaltyCard');
     } finally {

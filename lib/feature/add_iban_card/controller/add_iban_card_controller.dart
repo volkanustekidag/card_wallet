@@ -62,9 +62,14 @@ class AddIbanCardController extends GetxController {
     currentCard.refresh();
   }
 
+  /// Why the last save stopped short ([AbandonReason]); null when it
+  /// wasn't tapped since the form opened, or went through.
+  String? saveBlock;
+
   // Yeni kart oluşturma modu için başlatma
   void initializeForCreate() {
     _originalCard = null;
+    saveBlock = null;
     currentCard.value = IbanCard(
       id: _generateNewId(),
       cardHolder: "",
@@ -114,12 +119,27 @@ class AddIbanCardController extends GetxController {
 
   bool get canSave => hasRequiredFields(currentCard.value);
 
+  /// Where the form stood, for `add_card_abandoned` when it closes without
+  /// a card: what stopped the last save, or the first required field the
+  /// save button is still waiting on.
+  String abandonReason() {
+    final block = saveBlock;
+    if (block != null) return block;
+    final c = currentCard.value;
+    final iban = c.iban.replaceAll(RegExp(r'\s'), '');
+    if (c.cardHolder.trim().isEmpty && iban.isEmpty) return AbandonReason.empty;
+    if (iban.length < 15) return AbandonReason.missing('iban');
+    if (c.cardHolder.trim().isEmpty) return AbandonReason.missing('name');
+    return AbandonReason.notSaved;
+  }
+
   /// Saves and pops the form. True when a card was written.
   Future<bool> saveCard() async {
     var saved = false;
     if (!canSave) return false;
     // Ignore a second tap that lands before the button rebuilds disabled.
     if (isLoading.value) return false;
+    saveBlock = null;
     try {
       isLoading.value = true;
       final wasEditMode = isEditMode.value;
@@ -130,6 +150,7 @@ class AddIbanCardController extends GetxController {
           ['warningInvalidIban'.tr()],
         );
         if (shouldProceed != true) {
+          saveBlock = AbandonReason.warningDeclined;
           return false;
         }
       }
@@ -146,6 +167,7 @@ class AddIbanCardController extends GetxController {
         if (!premiumController.canAddMoreIbanCards(currentCount)) {
           final dialogContext = Get.context;
           if (dialogContext == null) {
+            saveBlock = AbandonReason.limit;
             Get.toNamed('/premium');
             return false;
           }
@@ -153,6 +175,7 @@ class AddIbanCardController extends GetxController {
           final unlocked =
               await showCardLimitDialog(dialogContext, CardLimitType.iban);
           if (!unlocked) {
+            saveBlock = AbandonReason.limit;
             return false;
           }
         }
@@ -222,6 +245,7 @@ class AddIbanCardController extends GetxController {
         }
       }
     } catch (e, st) {
+      saveBlock = AbandonReason.saveError;
       ErrorReporter.report(e, st, reason: 'saveIbanCard');
       Get.context?.showErrorSnackBar('failedToSaveIbanCard');
     } finally {

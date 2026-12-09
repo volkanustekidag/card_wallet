@@ -38,6 +38,30 @@ class AddCreditCardController extends GetxController {
   CreditCard? _originalCard;
   bool get isFormValid => _isCardValid(currentCard.value);
 
+  /// Where the form stood, for `add_card_abandoned` when it closes without
+  /// a card: what stopped the last save, or the first required field the
+  /// save button is still waiting on.
+  String abandonReason() {
+    final block = saveBlock;
+    if (block != null) return block;
+    final c = currentCard.value;
+    if (c.creditCardNumber.trim().isEmpty &&
+        c.expirationDate.trim().isEmpty &&
+        c.cardHolder.trim().isEmpty) {
+      return AbandonReason.empty;
+    }
+    if (!CardNumberLayout.isValidLength(c.creditCardNumber)) {
+      return AbandonReason.missing('number');
+    }
+    if (!_expirationPattern.hasMatch(c.expirationDate.trim())) {
+      return AbandonReason.missing('expiry');
+    }
+    if (c.cardHolder.trim().isEmpty) return AbandonReason.missing('name');
+    return AbandonReason.notSaved;
+  }
+
+  static final _expirationPattern = RegExp(r'^\d{2}\s?\/\s?\d{2}$');
+
   // Benzersiz string ID oluştur
   String _generateNewId() {
     return DateTime.now().millisecondsSinceEpoch.toString() +
@@ -74,9 +98,14 @@ class AddCreditCardController extends GetxController {
     currentCard.refresh();
   }
 
+  /// Why the last save stopped short ([AbandonReason]); null when it
+  /// wasn't tapped since the form opened, or went through.
+  String? saveBlock;
+
   // Yeni kart oluşturma modu için başlatma
   void initializeForCreate() {
     _originalCard = null;
+    saveBlock = null;
     currentCard.value = CreditCard(
       id: _generateNewId(),
       bankName: "",
@@ -149,6 +178,7 @@ class AddCreditCardController extends GetxController {
     // A second tap can land before Obx rebuilds the disabled button; without
     // this guard both calls run and two cards with different ids are added.
     if (isLoading.value) return false;
+    saveBlock = null;
     try {
       isLoading.value = true;
       final wasEditMode = isEditMode.value;
@@ -158,6 +188,7 @@ class AddCreditCardController extends GetxController {
       if (warnings.isNotEmpty) {
         final shouldProceed = await _confirmSaveDespiteWarnings(warnings);
         if (shouldProceed != true) {
+          saveBlock = AbandonReason.warningDeclined;
           return false;
         }
       }
@@ -172,6 +203,7 @@ class AddCreditCardController extends GetxController {
         if (!premiumController.canAddMoreCreditCards(currentCount)) {
           final dialogContext = Get.context;
           if (dialogContext == null) {
+            saveBlock = AbandonReason.limit;
             Get.toNamed('/premium');
             return false;
           }
@@ -179,6 +211,7 @@ class AddCreditCardController extends GetxController {
           final unlocked =
               await showCardLimitDialog(dialogContext, CardLimitType.credit);
           if (!unlocked) {
+            saveBlock = AbandonReason.limit;
             return false;
           }
         }
@@ -263,6 +296,7 @@ class AddCreditCardController extends GetxController {
         }
       }
     } catch (e, st) {
+      saveBlock = AbandonReason.saveError;
       ErrorReporter.report(e, st, reason: 'saveCreditCard');
       Get.context?.showErrorSnackBar("failedToSaveCreditCard".tr());
     } finally {
@@ -286,15 +320,13 @@ class AddCreditCardController extends GetxController {
   }
 
   bool _isCardValid(CreditCard card) {
-    final expirationPattern = RegExp(r'^\d{2}\s?\/\s?\d{2}$');
-
     // 13-19 digits depending on the network (Amex 15, Diners 14, Visa 13/16/19…).
     // The bank is optional: many issuers worldwide aren't in the BIN table,
     // and an unknown bank must not block a scanned card ([saveCard] names
     // it after the network instead).
     return CardNumberLayout.isValidLength(card.creditCardNumber) &&
         card.cardHolder.trim().isNotEmpty &&
-        expirationPattern.hasMatch(card.expirationDate.trim());
+        _expirationPattern.hasMatch(card.expirationDate.trim());
   }
 
   List<String> _collectValidationWarnings(CreditCard card) {

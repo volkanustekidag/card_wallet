@@ -109,7 +109,10 @@ class _AddLoyaltyCardPageState extends State<AddLoyaltyCardPage> {
     _barcodeFocus.dispose();
     if (widget.card == null) {
       AddCardFunnel.closed(
-          openedAt: _openedAt, cardType: 'loyalty', step: 'form');
+          openedAt: _openedAt,
+          cardType: 'loyalty',
+          step: 'form',
+          reason: _c.abandonReason());
     }
     super.dispose();
   }

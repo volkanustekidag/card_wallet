@@ -48,7 +48,7 @@ void main() {
         reason: AnalyticsScanFailure.nothingFound);
     await a.logFirstCardPromptShown('onboarding');
     await a.logAddCardStarted(cardType: 'loyalty', method: 'catalog');
-    await a.logAddCardAbandoned(cardType: 'any', step: 'scan');
+    await a.logAddCardAbandoned(cardType: 'any', step: 'scan', reason: 'no_read');
     await a.logFirstCardReminderSent();
     await a.logFirstCardReminderOpened();
     await a.logWalletExportAttempt('apple');

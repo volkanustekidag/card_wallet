@@ -98,9 +98,17 @@ class _LiveScannerPageState extends State<LiveScannerPage>
         openedAt: _openedAt,
         cardType: cardTypeForMode(_mode),
         step: 'scan',
+        reason: _stuck
+            ? AbandonReason.noRead
+            : switch (_state) {
+                _CamState.denied => AbandonReason.cameraDenied,
+                _CamState.unavailable => AbandonReason.cameraUnavailable,
+                _ => AbandonReason.closed,
+              },
       );
     }
-    _stop();
+    // The subtree (and its preview) is already being taken down.
+    _stop(rebuild: false);
     _barcodes.close();
     _text.close();
     super.dispose();
@@ -253,11 +261,16 @@ class _LiveScannerPageState extends State<LiveScannerPage>
     );
   }
 
-  Future<void> _stop() async {
+  Future<void> _stop({bool rebuild = true}) async {
     final c = _camera;
     _camera = null;
     _torch = false;
     if (c == null) return;
+    // Take the preview out before the controller goes. stopImageStream()
+    // marks CameraPreview dirty, and a frame that rebuilds it after dispose()
+    // throws "buildPreview() was called on a disposed CameraController"
+    // (iOS, app sent to the background mid-scan).
+    if (rebuild && mounted) setState(() {});
     try {
       if (c.value.isStreamingImages) await c.stopImageStream();
     } catch (_) {}

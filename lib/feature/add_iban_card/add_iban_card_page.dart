@@ -63,7 +63,11 @@ class _AddIbanCardPageState extends State<AddIbanCardPage> {
       t.dispose();
     }
     if (widget.ibanCard == null) {
-      AddCardFunnel.closed(openedAt: _openedAt, cardType: 'iban', step: 'form');
+      AddCardFunnel.closed(
+          openedAt: _openedAt,
+          cardType: 'iban',
+          step: 'form',
+          reason: _c.abandonReason());
     }
     super.dispose();
   }

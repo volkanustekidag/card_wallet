@@ -54,6 +54,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> close(WidgetTester tester) async {
+    await tester.runAsync(() async => Get.back<void>());
+    await tester.pumpAndSettle();
+  }
+
+  Object? abandonReason() =>
+      (h.analytics['add_card_abandoned'] as Map?)?['reason'];
+
   group('Bank card form', () {
     setUp(() {
       Get.put(AddCreditCardController());
@@ -131,6 +139,31 @@ void main() {
       final saved =
           (await tester.runAsync(CreditCardService().getAllCreditCards))!;
       expect(saved, isEmpty);
+      // The form, left: stopped by the limit.
+      await close(tester);
+      expect(abandonReason(), 'limit');
+    });
+
+    testWidgets('left without the name on the card: says so', (tester) async {
+      await open(
+        tester,
+        const AddCreditCardPage(
+          prefill: CardHit('4111111111111111', expiry: '09/29'),
+        ),
+      );
+      expect(submit(tester).onPressed, isNull);
+      await close(tester);
+      expect(h.analytics['add_card_abandoned'], {
+        'card_type': 'credit',
+        'step': 'form',
+        'reason': 'missing_name',
+      });
+    });
+
+    testWidgets('left untouched: empty', (tester) async {
+      await open(tester, const AddCreditCardPage());
+      await close(tester);
+      expect(abandonReason(), 'empty');
     });
   });
 
@@ -194,6 +227,17 @@ void main() {
           fieldLabelled('cwBarcodeNumber'.tr()), '4006381333931');
       await tester.pump();
       expect(submit(tester).onPressed, isNotNull);
+      // Complete, never saved.
+      await close(tester);
+      expect(abandonReason(), 'not_saved');
+    });
+
+    testWidgets('a name and no number: missing_barcode', (tester) async {
+      await open(tester, const AddLoyaltyCardPage(brandFirst: false));
+      await tester.enterText(fieldLabelled('cwName'.tr()), 'Corner Cafe');
+      await tester.pump();
+      await close(tester);
+      expect(abandonReason(), 'missing_barcode');
     });
 
     testWidgets('a typed EAN-13 number gets the EAN-13 format', (tester) async {
