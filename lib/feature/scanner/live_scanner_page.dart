@@ -63,8 +63,13 @@ class _LiveScannerPageState extends State<LiveScannerPage>
   bool _handling = false;
   int _frame = 0;
   DateTime _lastRun = DateTime.fromMillisecondsSinceEpoch(0);
-  ScanHit? _pending;
+  final _confirm = TextReadConfirm();
   String? _status;
+
+  /// iOS: the main camera of Pro iPhones can't focus closer than ~20 cm,
+  /// so a card held close stays blurred. A little zoom makes people hold
+  /// it further away, where it is sharp.
+  static const double iosZoom = 1.5;
 
   /// Seconds of live camera without a read before help shows: more light,
   /// try again, or type it in.
@@ -83,7 +88,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AnalyticsService.instance.logScanStarted(
-      type: 'any',
+      type: cardTypeForMode(widget.initialMode),
       method: AnalyticsScanMethod.camera,
     );
     _start();
@@ -186,6 +191,14 @@ class _LiveScannerPageState extends State<LiveScannerPage>
           await controller.dispose();
           return;
         }
+        if (Platform.isIOS) {
+          try {
+            final max = await controller.getMaxZoomLevel();
+            await controller.setZoomLevel(iosZoom < max ? iosZoom : max);
+          } catch (_) {
+            // No zoom on this camera: scan as is.
+          }
+        }
         await controller.startImageStream(_onFrame);
         _camera = controller;
         setState(() => _state = _CamState.live);
@@ -227,7 +240,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
   Future<void> _retry() async {
     setState(() {
       _stuck = false;
-      _pending = null;
+      _confirm.clear();
       _status = null;
     });
     final c = _camera;
@@ -311,15 +324,9 @@ class _LiveScannerPageState extends State<LiveScannerPage>
       if (_mode == ScanMode.auto && _frame.isOdd) return;
       final text = await _text.processImage(input);
       hit = ScanAnalyzer.fromText(text.text, _mode);
-      if (hit == null) {
-        _pending = null;
-        return;
-      }
-      final previous = _pending;
-      if (previous != null && previous.sameAs(hit)) {
-        return _accept(_merge(previous, hit));
-      }
-      _pending = hit;
+      final previous = _confirm.offer(hit, now);
+      if (hit == null) return;
+      if (previous != null) return _accept(_merge(previous, hit));
       if (mounted) setState(() => _status = _holdLabel(hit!));
     } catch (e) {
       debugPrint('Scanner frame error: $e');
@@ -380,7 +387,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
   Future<void> _accept(ScanHit hit) async {
     if (_handling) return;
     _handling = true;
-    _pending = null;
+    _confirm.clear();
     _stuckTimer?.cancel();
     _stuck = false;
     HapticFeedback.mediumImpact();
@@ -601,7 +608,7 @@ class _LiveScannerPageState extends State<LiveScannerPage>
                       },
                       onChanged: (m) => setState(() {
                         _mode = m;
-                        _pending = null;
+                        _confirm.clear();
                         _status = null;
                       }),
                     ),
@@ -1040,4 +1047,36 @@ class _HelpButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Text reads (card number, IBAN) are taken once two OCR frames agree. A
+/// frame or two that read nothing in between (blur, glare, a hand moving)
+/// keep the candidate for [window] instead of starting over.
+class TextReadConfirm {
+  TextReadConfirm({this.window = const Duration(milliseconds: 1500)});
+
+  final Duration window;
+  ScanHit? _pending;
+  DateTime _at = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// A frame's read ([hit], null when it read nothing) at [now]. Returns
+  /// the earlier read [hit] confirms, or null.
+  ScanHit? offer(ScanHit? hit, DateTime now) {
+    final previous = _pending;
+    if (hit == null) {
+      if (now.difference(_at) > window) _pending = null;
+      return null;
+    }
+    if (previous != null &&
+        previous.sameAs(hit) &&
+        now.difference(_at) <= window) {
+      _pending = null;
+      return previous;
+    }
+    _pending = hit;
+    _at = now;
+    return null;
+  }
+
+  void clear() => _pending = null;
 }
