@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:local_auth_android/local_auth_android.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:wallet_app/core/utils/secure_storage_provider.dart';
 import 'package:wallet_app/core/services/error_reporter.dart';
@@ -93,6 +94,7 @@ class BiometricService {
       // Perform authentication
       final bool didAuthenticate = await _localAuth.authenticate(
         localizedReason: localizedReason ?? 'biometricAuthenticateReason'.tr(),
+        authMessages: _authMessages(),
         options: AuthenticationOptions(
           useErrorDialogs: useErrorDialogs,
           stickyAuth: stickyAuth,
@@ -136,6 +138,7 @@ class BiometricService {
       }
       final bool didAuthenticate = await _localAuth.authenticate(
         localizedReason: localizedReason ?? 'biometricAuthenticateReason'.tr(),
+        authMessages: _authMessages(),
         options: const AuthenticationOptions(
           useErrorDialogs: true,
           stickyAuth: true,
@@ -277,3 +280,14 @@ class AutoLockTime {
     return 'autoLockAfterMinutes'.tr(args: ['$minutes']);
   }
 }
+
+/// Android's biometric sheet in the app's language. Without these
+/// local_auth shows its English defaults ("Authentication required",
+/// "Verify identity", "Cancel") whatever the app's language.
+List<AuthMessages> _authMessages() => [
+      AndroidAuthMessages(
+        signInTitle: 'biometricAuthentication'.tr(),
+        biometricHint: 'CardWallet',
+        cancelButton: 'cancel'.tr(),
+      ),
+    ];

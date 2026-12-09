@@ -39,6 +39,7 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   local_auth: ^2.1.2
+  local_auth_android: ^1.0.49
   get: ^4.7.2
   url_launcher: ^6.3.2
   uuid: ^4.5.1

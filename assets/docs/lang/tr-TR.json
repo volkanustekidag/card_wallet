@@ -125,7 +125,7 @@
     "irisRecognition": "Iris Tanıma",
     "strongBiometric": "Güçlü Biometric",
     "biometric": "Biometric",
-    "biometricAuthentication": "Biometric Doğrulama",
+    "biometricAuthentication": "Biyometrik doğrulama",
     "biometricNotAvailable": "Biometric doğrulama bu cihazda mevcut değil",
     "biometricNotEnrolled": "Cihazınızda kayıtlı biometric bilgi bulunamadı",
     "biometricLockedOut": "Çok fazla başarısız deneme. Lütfen daha sonra tekrar deneyin",
