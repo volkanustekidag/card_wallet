@@ -674,6 +674,7 @@
     "cwCardNumber": "Numéro de carte",
     "cwExpiresField": "Expiration",
     "cwNameOnCard": "Nom sur la carte",
+    "cwStillNeeded": "Il manque : {}",
     "cwNetworkDetected": "{} détectée · le cryptogramme n'est jamais enregistré",
     "cwCvcNever": "Le cryptogramme n'est jamais enregistré",
     "cwScan": "Scanner",

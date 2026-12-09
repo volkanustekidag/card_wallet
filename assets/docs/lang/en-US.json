@@ -674,6 +674,7 @@
     "cwCardNumber": "Card number",
     "cwExpiresField": "Expires",
     "cwNameOnCard": "Name on card",
+    "cwStillNeeded": "Still needed: {}",
     "cwNetworkDetected": "{} detected · the CVC is never stored",
     "cwCvcNever": "The CVC is never stored",
     "cwScan": "Scan",

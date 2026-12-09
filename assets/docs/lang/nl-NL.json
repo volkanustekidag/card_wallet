@@ -674,6 +674,7 @@
     "cwCardNumber": "Kaartnummer",
     "cwExpiresField": "Geldig tot",
     "cwNameOnCard": "Naam op kaart",
+    "cwStillNeeded": "Nog nodig: {}",
     "cwNetworkDetected": "{} herkend · de CVC wordt nooit bewaard",
     "cwCvcNever": "De CVC wordt nooit bewaard",
     "cwScan": "Scannen",

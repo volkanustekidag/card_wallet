@@ -44,20 +44,29 @@ class AddCreditCardController extends GetxController {
   String abandonReason() {
     final block = saveBlock;
     if (block != null) return block;
+    if (isUntouched) return AbandonReason.empty;
+    final field = missingField;
+    return field == null
+        ? AbandonReason.notSaved
+        : AbandonReason.missing(field);
+  }
+
+  /// Nothing typed in the required fields yet.
+  bool get isUntouched {
     final c = currentCard.value;
-    if (c.creditCardNumber.trim().isEmpty &&
+    return c.creditCardNumber.trim().isEmpty &&
         c.expirationDate.trim().isEmpty &&
-        c.cardHolder.trim().isEmpty) {
-      return AbandonReason.empty;
-    }
-    if (!CardNumberLayout.isValidLength(c.creditCardNumber)) {
-      return AbandonReason.missing('number');
-    }
-    if (!_expirationPattern.hasMatch(c.expirationDate.trim())) {
-      return AbandonReason.missing('expiry');
-    }
-    if (c.cardHolder.trim().isEmpty) return AbandonReason.missing('name');
-    return AbandonReason.notSaved;
+        c.cardHolder.trim().isEmpty;
+  }
+
+  /// The first required field the add button is waiting on (`number`,
+  /// `expiry`, `name`), or null when the card can be saved.
+  String? get missingField {
+    final c = currentCard.value;
+    if (!CardNumberLayout.isValidLength(c.creditCardNumber)) return 'number';
+    if (!_expirationPattern.hasMatch(c.expirationDate.trim())) return 'expiry';
+    if (c.cardHolder.trim().isEmpty) return 'name';
+    return null;
   }
 
   static final _expirationPattern = RegExp(r'^\d{2}\s?\/\s?\d{2}$');

@@ -674,6 +674,7 @@
     "cwCardNumber": "Número de tarjeta",
     "cwExpiresField": "Caducidad",
     "cwNameOnCard": "Nombre en la tarjeta",
+    "cwStillNeeded": "Falta: {}",
     "cwNetworkDetected": "{} detectada · el CVC nunca se guarda",
     "cwCvcNever": "El CVC nunca se guarda",
     "cwScan": "Escanear",

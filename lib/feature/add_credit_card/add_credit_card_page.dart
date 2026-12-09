@@ -23,6 +23,8 @@ import 'package:wallet_app/ui/components/cw_form.dart';
 import 'package:wallet_app/ui/components/cw_list.dart';
 import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
+import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/ui/tokens.dart';
 
 /// Add / edit a bank card. The card on top updates live as you type; the
 /// bank is filled in from the BIN; reminders, material and notes sit below.
@@ -78,6 +80,18 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
           reason: _c.abandonReason());
     }
     super.dispose();
+  }
+
+  /// The label of the field the add button is waiting on, once something
+  /// has been typed (an empty form needs no explaining).
+  String? _stillNeeded() {
+    if (_c.isUntouched) return null;
+    return switch (_c.missingField) {
+      'number' => 'cwCardNumber'.tr(),
+      'expiry' => 'cwExpiresField'.tr(),
+      'name' => 'cwNameOnCard'.tr(),
+      _ => null,
+    };
   }
 
   void _apply(CardHit hit) {
@@ -147,12 +161,31 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
           item: WalletItem.credit(card),
           revealNumber: true,
         ),
-        button: CwButton(
-          editing ? 'cwSave'.tr() : 'cwAddCard'.tr(),
-          loading: _c.isLoading.value,
-          onPressed: _c.isFormValid && !_c.isLoading.value
-              ? () => _c.saveCard()
-              : null,
+        button: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The button stays grey until the card is complete; once typing
+            // has started, say which field it is waiting on.
+            if (_stillNeeded() case final label?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'cwStillNeeded'.tr(args: [label]),
+                  key: const ValueKey('stillNeeded'),
+                  textAlign: TextAlign.center,
+                  style: CwType.footnote
+                      .copyWith(color: CwColors.of(context).ink2),
+                ),
+              ),
+            CwButton(
+              editing ? 'cwSave'.tr() : 'cwAddCard'.tr(),
+              loading: _c.isLoading.value,
+              onPressed: _c.isFormValid && !_c.isLoading.value
+                  ? () => _c.saveCard()
+                  : null,
+            ),
+          ],
         ),
         children: [
           CwField(

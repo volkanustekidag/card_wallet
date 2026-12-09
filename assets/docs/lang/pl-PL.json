@@ -682,6 +682,7 @@
     "cwCardNumber": "Numer karty",
     "cwExpiresField": "Ważna do",
     "cwNameOnCard": "Imię i nazwisko na karcie",
+    "cwStillNeeded": "Brakuje: {}",
     "cwNetworkDetected": "Wykryto: {} · kod CVC nigdy nie jest zapisywany",
     "cwCvcNever": "Kod CVC nigdy nie jest zapisywany",
     "cwScan": "Skanuj",

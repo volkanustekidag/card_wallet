@@ -674,6 +674,7 @@
     "cwCardNumber": "Kartennummer",
     "cwExpiresField": "Gültig bis",
     "cwNameOnCard": "Name auf der Karte",
+    "cwStillNeeded": "Noch nötig: {}",
     "cwNetworkDetected": "{} erkannt · die Prüfnummer wird nie gespeichert",
     "cwCvcNever": "Die Prüfnummer wird nie gespeichert",
     "cwScan": "Scannen",

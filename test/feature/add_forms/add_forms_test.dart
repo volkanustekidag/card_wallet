@@ -152,6 +152,15 @@ void main() {
         ),
       );
       expect(submit(tester).onPressed, isNull);
+      // The grey button says what it is waiting on.
+      expect(find.text('cwStillNeeded'.tr(args: ['cwNameOnCard'.tr()])),
+          findsOneWidget);
+      await tester.enterText(fieldLabelled('cwNameOnCard'.tr()), 'jane roe');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('stillNeeded')), findsNothing);
+      expect(submit(tester).onPressed, isNotNull);
+      await tester.enterText(fieldLabelled('cwNameOnCard'.tr()), '');
+      await tester.pump();
       await close(tester);
       expect(h.analytics['add_card_abandoned'], {
         'card_type': 'credit',
@@ -162,6 +171,8 @@ void main() {
 
     testWidgets('left untouched: empty', (tester) async {
       await open(tester, const AddCreditCardPage());
+      // Nothing typed: nothing to explain yet.
+      expect(find.byKey(const ValueKey('stillNeeded')), findsNothing);
       await close(tester);
       expect(abandonReason(), 'empty');
     });

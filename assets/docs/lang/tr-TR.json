@@ -674,6 +674,7 @@
     "cwCardNumber": "Kart numarası",
     "cwExpiresField": "Son kullanma",
     "cwNameOnCard": "Kart üzerindeki ad",
+    "cwStillNeeded": "Eksik: {}",
     "cwNetworkDetected": "{} algılandı · CVC asla saklanmaz",
     "cwCvcNever": "CVC asla saklanmaz",
     "cwScan": "Tara",
