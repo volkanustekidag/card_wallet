@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardWallet · mağaza mockup (Aralık 2026)</title>
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --muted:#6e6e73; --blue:#0a84ff; --line:#e5e5ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; background:rgba(242,242,247,.92); backdrop-filter: blur(12px); border-bottom:1px solid var(--line); padding:14px 24px; display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 12px 0 0; }
+  .seg { display:inline-flex; background:#e3e3e8; border-radius:9px; padding:2px; }
+  .seg button { border:0; background:transparent; padding:6px 12px; border-radius:7px; font:inherit; font-size:13px; cursor:pointer; color:var(--ink); }
+  .seg button.on { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.12); font-weight:600; }
+  .lbl { font-size:12px; color:var(--muted); margin-right:6px; }
+  main { padding:24px; max-width:1500px; margin:0 auto; }
+  h2 { font-size:22px; margin:36px 0 6px; }
+  .note { color:var(--muted); margin:0 0 16px; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  /* App Store arama sonucu */
+  .phone { width:390px; background:var(--card); border-radius:36px; padding:18px 16px 22px; box-shadow:0 10px 40px rgba(0,0,0,.08); }
+  .phone .cap { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:0 4px 10px; }
+  .res { display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center; }
+  .res img.ic { width:64px; height:64px; border-radius:14px; border:.5px solid rgba(0,0,0,.08); }
+  .res .nm { font-weight:600; font-size:16px; line-height:1.2; }
+  .res .sb { color:var(--muted); font-size:13px; margin-top:2px; }
+  .get { background:#eef0f4; color:var(--blue); font-weight:700; border-radius:999px; padding:6px 18px; font-size:15px; }
+  .shots3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .shots3 img { width:100%; border-radius:10px; border:.5px solid rgba(0,0,0,.08); display:block; }
+  /* Ürün sayfası */
+  .pp { background:var(--card); border-radius:24px; padding:24px; box-shadow:0 10px 40px rgba(0,0,0,.06); width:100%; }
+  .pp .hd { display:flex; gap:18px; align-items:center; margin-bottom:18px; }
+  .pp .hd img { width:118px; height:118px; border-radius:26px; border:.5px solid rgba(0,0,0,.08); }
+  .pp .hd .nm { font-size:24px; font-weight:700; }
+  .pp .hd .sb { color:var(--muted); font-size:17px; }
+  .strip { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; }
+  .strip img { height:560px; border-radius:18px; border:.5px solid rgba(0,0,0,.08); flex:none; }
+  /* İkon tablosu */
+  .icons { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .ib { background:var(--card); border-radius:18px; padding:18px; text-align:center; cursor:pointer; border:2px solid transparent; }
+  .ib.on { border-color:var(--blue); }
+  .ib .big { width:140px; height:140px; border-radius:32px; }
+  .ib .sizes { display:flex; gap:14px; justify-content:center; align-items:end; margin:14px 0 8px; }
+  .ib .sizes img { border-radius:22%; }
+  .ib .dark { background:#1c1c1e; border-radius:12px; padding:10px; display:flex; gap:14px; justify-content:center; align-items:end; }
+  .ib b { display:block; margin-top:10px; }
+  .ib small { color:var(--muted); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e8f2ff; color:var(--blue); margin-left:6px; }
+  .issues { background:#fff7e6; border:1px solid #ffd591; border-radius:14px; padding:14px 18px; }
+  .issues li { margin:4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CardWallet (eski Deckard) · mağaza mockup</h1>
+  <div><span class="lbl">Dil</span><span class="seg" id="lang"><button data-v="tr" class="on">TR</button><button data-v="en">EN</button><button data-v="fr">FR</button></span></div>
+  <div><span class="lbl">İkon</span><span class="seg" id="icon"><button data-v="current">Şu anki</button><button data-v="old">Eski</button><button data-v="oldz">Eski büyük</button><button data-v="D">D eski tam</button><button data-v="A">A klasik</button><button data-v="B">B turuncu</button><button data-v="C">C kartlar</button></span></div>
+</header>
+<main>
+  <h2>1 · App Store arama sonucu: şu anki ve yeni</h2>
+  <p class="note">Arama sonucunda sadece ikon, ad, alt başlık ve ilk 3 kare görünüyor. Fransızların çoğu eskiden sayfaya girmeden buradan "Al"a basıyordu.</p>
+  <div class="row">
+    <div class="phone"><div class="cap">Şu an yayında</div><div id="srCur"></div></div>
+    <div class="phone"><div class="cap">Yeni (mockup) <span class="tag">öneri</span></div><div id="srNew"></div></div>
+  </div>
+
+  <h2>2 · Ürün sayfası (yeni, 6 kare)</h2>
+  <p class="note">Sayfaya giren kişinin gördüğü görünüm. Kaydırarak bak.</p>
+  <div class="pp"><div class="hd" id="ppHd"></div><div class="strip" id="ppStrip"></div></div>
+
+  <h2>3 · Şu anki 6 kare (karşılaştırma için)</h2>
+  <div class="pp"><div class="strip" id="curStrip"></div></div>
+
+  <h2>4 · İkon seçenekleri</h2>
+  <p class="note">Bir ikona tıkla; yukarıdaki önizlemeler o ikonla değişir. Küçük boyutlar arama sonucundaki ve ana ekrandaki gerçek boyutlara yakın.</p>
+  <div class="icons" id="icons"></div>
+
+  <h2>6 · App Store Header, Search Results ve Play feature graphic</h2>
+  <p class="note">App Store Connect'teki "Header" ve "Search Results" görselleri ile Play'in üst görseli. Solda şu an yayında olan, sağda yeni mockup.</p>
+  <div class="pp"><div id="creative"></div></div>
+
+  <h2>5 · Göndermeden önce düzeltilecekler</h2>
+  <div class="issues"><ul>
+    <li><b>ABD, 3. kare:</b> ABD'de IBAN pek kullanılmıyor. EN-US'ta bu kare "Kart bilgilerini tek dokunuşla kopyala" olacak.</li>
+    <li><b>2. kare:</b> "Apple Wallet'a ekle" etiketi yerine Apple'ın resmi rozeti kullanılacak.</li>
+    <li><b>Marka adları:</b> Carrefour, Migros, Sephora gibi gerçek markalar yerine hayali adlar kullanılacak (Apple incelemesinde risk).</li>
+  </ul></div>
+</main>
+<script>
+const NAMES = {
+  cur: { tr: ['Deckard: IBAN ve Kart Cüzdanı', 'Sadakat, kredi kartı ve barkod'],
+         en: ['Deckard: Loyalty Card Wallet', 'Rewards, credit & store cards'],
+         fr: ['Deckard : Cartes de fidélité', 'Cartes bancaires, RIB, codes'] },
+  new: { tr: ['CardWallet: Kart Cüzdanı, IBAN', 'Sadakat, kredi kartı ve barkod'],
+         en: ['CardWallet: Loyalty Cards', 'Credit, bank & rewards cards'],
+         fr: ['CardWallet: Cartes de Fidélité', 'Cartes bancaires, RIB, codes'] }
+};
+const GET = { tr: 'Al', en: 'Get', fr: 'Obtenir' };
+const CUR_DIR = { tr: 'tr', en: 'en-US', fr: 'fr-FR' };
+const ICONS = { current: ['icons/current_1024.png', 'Şu anki', 'Yayındaki ikon'],
+                old: ['icons/old_cardwallet_1024.png', 'Eski CardWallet', 'Kasım 2025 ikonu, olduğu gibi'],
+                D: ['icons/D_old_fullbleed_1024.png', 'D · eski, tam taşan', 'Eski tasarım, beyaz zemin yok · uygulamaya eklendi'],
+                oldz: ['icons/old_cardwallet_zoom_1024.png', 'Eski, büyütülmüş', 'Aynı ikon, beyaz boşluk azaltıldı (küçükte daha net)'],
+                A: ['icons/A_classic_1024.png', 'A · klasik', 'Eski CardWallet hissi; beyaz zeminde siliniyor'],
+                B: ['icons/B_tangerine_1024.png', 'B · turuncu', 'Marka rengine en yakın'],
+                C: ['icons/C_cards_1024.png', 'C · kartlar', '60 px\'te en net, "çok kart tek cüzdan"'] };
+let lang = 'tr', icon = 'D';
+const newShot = (i) => `screenshots/${lang}/${i}.png`;
+const curShot = (i) => `../../../fastlane/screenshots/${CUR_DIR[lang]}/iPhone69_${i}.png`;
+function result(ic, [nm, sb], shot) {
+  return `<div class="res"><img class="ic" src="${ic}"><div><div class="nm">${nm}</div><div class="sb">${sb}</div></div><div class="get">${GET[lang]}</div></div>
+          <div class="shots3">${[1,2,3].map(i => `<img src="${shot(i)}" onerror="this.style.opacity=.15">`).join('')}</div>`;
+}
+function render() {
+  document.getElementById('srCur').innerHTML = result(ICONS.current[0], NAMES.cur[lang], curShot);
+  document.getElementById('srNew').innerHTML = result(ICONS[icon][0], NAMES.new[lang], newShot);
+  const [nm, sb] = NAMES.new[lang];
+  document.getElementById('ppHd').innerHTML = `<img src="${ICONS[icon][0]}"><div><div class="nm">${nm}</div><div class="sb">${sb}</div><div style="margin-top:10px"><span class="get" style="background:var(--blue);color:#fff">${GET[lang]}</span></div></div>`;
+  document.getElementById('ppStrip').innerHTML = [1,2,3,4,5,6].map(i => `<img src="${newShot(i)}">`).join('');
+  document.getElementById('curStrip').innerHTML = [1,2,3,4,5,6].map(i => `<img src="${curShot(i)}" onerror="this.remove()">`).join('');
+  document.getElementById('icons').innerHTML = Object.entries(ICONS).map(([k, [src, t, d]]) =>
+    `<div class="ib ${k === icon ? 'on' : ''}" data-k="${k}"><img class="big" src="${src}">
+      <div class="sizes"><img src="${src}" width="76"><img src="${src}" width="60"><img src="${src}" width="40"></div>
+      <div class="dark"><img src="${src}" width="60" style="border-radius:22%"><img src="${src}" width="40" style="border-radius:22%"></div>
+      <b>${t}</b><small>${d}</small></div>`).join('');
+  document.querySelectorAll('.ib').forEach(el => el.onclick = () => { icon = el.dataset.k; sync(); });
+}
+const MK = { tr: 'tr', en: 'us', fr: 'fr' };
+const PLAY_DIR = { tr: 'tr-TR', en: 'en-US', fr: 'fr-FR' };
+function creative() {
+  const cur = `../../../fastlane/creative_assets/${CUR_DIR[lang]}`, nw = `creative/${MK[lang]}`;
+  const pair = (title, a, b, w) => `<div style="margin:6px 0 22px"><b>${title}</b><div class="row" style="margin-top:8px">
+     <div><div class="note">Şu an</div><img src="${a}" style="width:${w}px;border-radius:14px;border:.5px solid #ddd" onerror="this.replaceWith('yok')"></div>
+     <div><div class="note">Yeni</div><img src="${b}" style="width:${w}px;border-radius:14px;border:.5px solid #ddd" onerror="this.outerHTML='<div class=note style=&quot;width:${w}px;height:${Math.round(w*0.56)}px;border:1px dashed #bbb;border-radius:14px;display:flex;align-items:center;justify-content:center&quot;>hazırlanıyor</div>'"></div></div></div>`;
+  document.getElementById('creative').innerHTML =
+    pair('App Store · Header (5244×2950)', `${cur}/header_5244x2950.png`, `${nw}/header.png`, 640) +
+    pair('App Store · Search Results (3840×2560)', `${cur}/search_3840x2560.png`, `${nw}/search.png`, 520) +
+    pair('Google Play · feature graphic (1024×500)', `../../../fastlane/metadata/android/${PLAY_DIR[lang]}/images/featureGraphic.png`, `${nw}/feature.png`, 640);
+}
+function sync() {
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.v === lang));
+  document.querySelectorAll('#icon button').forEach(b => b.classList.toggle('on', b.dataset.v === icon));
+  render(); creative();
+}
+document.querySelectorAll('#lang button').forEach(b => b.onclick = () => { lang = b.dataset.v; sync(); });
+document.querySelectorAll('#icon button').forEach(b => b.onclick = () => { icon = b.dataset.v; sync(); });
+sync();
+</script>
+</body>
+</html>
