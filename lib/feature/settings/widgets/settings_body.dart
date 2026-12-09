@@ -303,7 +303,7 @@ class _SettingsBodyState extends State<SettingsBody>
                   leading: CwIconTile(CwIcons.star, color: c.warn),
                   title: 'rateApp'.tr(),
                   chevron: true,
-                  onTap: () => RateAppService.instance.openStoreListing(),
+                  onTap: () => RateAppService.instance.rateFromSettings(),
                 ),
                 CwRow(
                   leading: CwIconTile(CwIcons.shield, color: c.ink2),

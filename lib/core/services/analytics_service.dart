@@ -46,7 +46,7 @@ class AnalyticsEvents {
   // review sheet. We can't tell whether the OS actually rendered it (Apple
   // and Play both rate-limit silently) but the attempt is the trigger
   // signal we have.
-  static const String ratePromptShown = 'rate_prompt_shown';
+  static const String reviewPrompt = 'review_prompt';
 
   // Barcode / scanning
   static const String barcodeShown = 'barcode_shown';
@@ -353,16 +353,12 @@ class AnalyticsService {
   /// [source] is `time_based` (cold-start delayed check) or `milestone`
   /// (fired after a positive user action like the 3rd card added).
   /// [milestone] is only set for the milestone source.
-  Future<void> logRatePromptShown({
-    required String source,
-    String? milestone,
-  }) =>
+  /// The system review sheet was asked for: the [n]th time, at [trigger]
+  /// (`checkout` or `third_card_added`).
+  Future<void> logReviewPrompt({required int n, required String trigger}) =>
       logEvent(
-        AnalyticsEvents.ratePromptShown,
-        params: {
-          'source': source,
-          if (milestone != null) 'milestone': milestone,
-        },
+        AnalyticsEvents.reviewPrompt,
+        params: {'n': n, 'trigger': trigger},
       );
 
   Future<void> logWidgetSetupAcknowledged() =>

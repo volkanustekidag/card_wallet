@@ -11,6 +11,7 @@ import 'package:wallet_app/core/constants/legal_urls.dart';
 import 'package:wallet_app/core/controllers/premium_controller.dart';
 import 'package:wallet_app/core/extensions/snack_bars.dart';
 import 'package:wallet_app/core/services/analytics_service.dart';
+import 'package:wallet_app/core/services/rate_app_service.dart';
 import 'package:wallet_app/core/services/app_lock_service.dart';
 import 'package:wallet_app/core/services/premium_service.dart';
 import 'package:wallet_app/core/utils/locale_format.dart';
@@ -50,6 +51,7 @@ class _PremiumPageState extends State<PremiumPage> {
   void initState() {
     super.initState();
     _premiumController = Get.find<PremiumController>();
+    RateAppService.instance.paywallOpened();
     final args = Get.arguments;
     String? triggerArg;
     String? featureArg;
@@ -89,6 +91,7 @@ class _PremiumPageState extends State<PremiumPage> {
           .logPaywallDismissed(trigger: _trigger, feature: _featureArg);
     }
     _productWorker?.dispose();
+    RateAppService.instance.paywallClosed();
     super.dispose();
   }
 
