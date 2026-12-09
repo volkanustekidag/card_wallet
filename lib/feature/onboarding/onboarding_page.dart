@@ -155,7 +155,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (_finishing) return;
     _finishing = true;
     unawaited(OnboardingPage._markSeen());
-    unawaited(AnalyticsService.instance.logOnboardingComplete());
+    unawaited(AnalyticsService.instance
+        .logOnboardingComplete(cardsAdded: _cardsAdded));
     if (_cardsAdded == 0) {
       unawaited(
           AnalyticsService.instance.logEvent('first_card_picker_skipped'));

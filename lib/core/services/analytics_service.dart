@@ -198,8 +198,11 @@ class AnalyticsService {
 
   Future<void> logAppOpen() => logEvent(AnalyticsEvents.appOpen);
 
-  Future<void> logOnboardingComplete() =>
-      logEvent(AnalyticsEvents.onboardingComplete);
+  /// Onboarding left, by its last step or "Later"; [cardsAdded] on the way.
+  Future<void> logOnboardingComplete({int cardsAdded = 0}) => logEvent(
+        AnalyticsEvents.onboardingComplete,
+        params: {'cards_added': cardsAdded},
+      );
 
   Future<void> logCardAdded(String cardType) => logEvent(
         AnalyticsEvents.cardAdded,
@@ -263,13 +266,11 @@ class AnalyticsService {
         },
       );
 
-  /// [isDefault] marks the plan the paywall pre-selects on open, so the
-  /// funnel can tell it from a plan the user tapped.
+  /// A plan tapped on the paywall (its pre-selection isn't logged).
   Future<void> logPaywallPlanSelected({
     required String productId,
     double? price,
     String? currency,
-    bool isDefault = false,
   }) =>
       logEvent(
         AnalyticsEvents.paywallPlanSelected,
@@ -277,7 +278,6 @@ class AnalyticsService {
           'product_id': productId,
           if (price != null) 'price': price,
           if (currency != null) 'currency': currency,
-          'is_default': isDefault ? 1 : 0,
         },
       );
 

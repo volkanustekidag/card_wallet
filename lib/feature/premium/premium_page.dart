@@ -380,15 +380,9 @@ class _PremiumPageState extends State<PremiumPage> {
     final candidate = _premiumController.yearlyProduct ??
         _premiumController.monthlyProduct ??
         _premiumController.lifetimeProduct;
+    // Not logged: paywall_plan_selected is a tap on a plan. Logging the
+    // pre-selection made 12 of 13 paywall views look like a choice.
     if (candidate != null && mounted) {
-      unawaited(
-        AnalyticsService.instance.logPaywallPlanSelected(
-          productId: candidate.id,
-          price: candidate.rawPrice,
-          currency: candidate.currencyCode,
-          isDefault: true,
-        ),
-      );
       setState(() => _selectedProduct = candidate);
     }
   }

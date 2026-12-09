@@ -81,6 +81,19 @@ void main() {
     expect(find.text('weeklyPlanTitle'.tr()), findsNothing);
   });
 
+  testWidgets('plan_selected is a tap, not the pre-selection',
+      (tester) async {
+    h.analytics.clear();
+    await phoneSurface(tester);
+    await pumpApp(tester, const PremiumPage());
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(h.analytics.containsKey('paywall_viewed'), isTrue);
+    expect(h.analytics.containsKey('paywall_plan_selected'), isFalse);
+    await tester.tap(find.text('€3.99'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(h.analytics.containsKey('paywall_plan_selected'), isTrue);
+  });
+
   testWidgets('yearly shows its monthly price and the real saving',
       (tester) async {
     await phoneSurface(tester);
