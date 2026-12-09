@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:wallet_app/core/enums/card_limit_type.dart';
 import 'package:wallet_app/core/services/analytics_service.dart';
 import 'package:wallet_app/core/services/premium_service.dart';
+import 'package:wallet_app/core/services/store_wait_timer.dart';
 
 class PremiumController extends GetxController {
   final RxBool _isPremium = false.obs;
@@ -91,7 +92,7 @@ class PremiumController extends GetxController {
 
     final completer = Completer<PremiumPurchaseResult>();
     StreamSubscription<PremiumPurchaseResult>? sub;
-    Timer? timeout;
+    StoreWaitTimer? timeout;
 
     void finish(PremiumPurchaseResult result) {
       if (completer.isCompleted) return;
@@ -101,10 +102,15 @@ class PremiumController extends GetxController {
     }
 
     sub = PremiumService.purchaseResultStream.listen(finish);
-    timeout = Timer(const Duration(seconds: 30), () {
-      PremiumService.noteTimeout();
-      finish(PremiumPurchaseResult.error);
-    });
+    // 30 s of the app in front with no answer; time on the store's own
+    // sheet doesn't count (see StoreWaitTimer).
+    timeout = StoreWaitTimer(
+      limit: const Duration(seconds: 30),
+      onTimeout: () {
+        PremiumService.noteTimeout();
+        finish(PremiumPurchaseResult.error);
+      },
+    );
 
     try {
       final dispatched = await PremiumService.purchaseProduct(product);
