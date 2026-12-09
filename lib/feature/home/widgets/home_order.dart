@@ -14,6 +14,7 @@ import 'package:wallet_app/ui/components/cw_top_bar.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Folders under the segments: favourites and the user's own tags. Tap one
 /// to narrow the wallet to it, tap it again (or its ×) to show everything.
@@ -195,6 +196,7 @@ Future<void> showHomeSortSheet(BuildContext context,
 Future<void> openReorderCards(BuildContext context,
     {required List<WalletItem> items}) {
   return Navigator.of(context).push(MaterialPageRoute<void>(
+    settings: const RouteSettings(name: AppRoutes.reorder),
     builder: (_) => ReorderCardsPage(items: items),
   ));
 }

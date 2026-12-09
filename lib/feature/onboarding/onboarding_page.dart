@@ -681,7 +681,7 @@ class _LockStepState extends State<_LockStep> {
     final auth = _auth;
     if (on && !auth.hasPassword.value) {
       final created = await Get.to<bool>(
-        () => const PinActionPage(),
+        () => const PinActionPage(), routeName: AppRoutes.pinAction,
         arguments: PinAction.create,
       );
       if (created == true && auth.isBiometricAvailable.value) {
@@ -689,7 +689,7 @@ class _LockStepState extends State<_LockStep> {
       }
     } else if (!on && auth.hasPassword.value) {
       final verified = await Get.to<bool>(
-        () => const PinActionPage(),
+        () => const PinActionPage(), routeName: AppRoutes.pinAction,
         arguments: PinAction.verify,
       );
       if (verified == true) await auth.removePassword();

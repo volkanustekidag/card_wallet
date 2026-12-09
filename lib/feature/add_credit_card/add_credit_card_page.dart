@@ -25,6 +25,7 @@ import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/typography.dart';
 import 'package:wallet_app/ui/tokens.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Add / edit a bank card. The card on top updates live as you type; the
 /// bank is filled in from the BIN; reminders, material and notes sit below.
@@ -136,6 +137,7 @@ class _AddCreditCardPageState extends State<AddCreditCardPage> {
 
   Future<void> _scan() async {
     final hit = await Navigator.of(context).push<ScanHit>(MaterialPageRoute(
+      settings: const RouteSettings(name: AppRoutes.scanner),
       fullscreenDialog: true,
       builder: (_) => const LiveScannerPage(
         initialMode: ScanMode.card,

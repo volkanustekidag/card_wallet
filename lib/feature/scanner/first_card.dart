@@ -31,6 +31,7 @@ import 'package:wallet_app/ui/components/cw_button.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// How many of the country's best-known brands the first-card panel shows.
 const int kFirstCardBrands = 8;
@@ -96,7 +97,7 @@ class _FirstCardPanelState extends State<FirstCardPanel> {
         cardType: AnalyticsCardType.loyalty, method: 'catalog');
     _run(() async {
       await Get.to<void>(
-        () => AddLoyaltyCardPage(brand: brand),
+        () => AddLoyaltyCardPage(brand: brand), routeName: AppRoutes.addLoyaltyCard,
         binding: AddLoyaltyCardBindings(),
       );
     });
@@ -310,7 +311,7 @@ Future<List<WalletItem>> _allItems() async {
 /// The "ready" moment: the new card, big, and what to do with it.
 Future<void> showCardReady(WalletItem item) async {
   await Get.to<void>(
-    () => CardReadyPage(item: item),
+    () => CardReadyPage(item: item), routeName: AppRoutes.cardReady,
     fullscreenDialog: true,
     transition: Transition.fadeIn,
     duration: CwMotion.slow,

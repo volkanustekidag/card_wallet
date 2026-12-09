@@ -19,6 +19,7 @@ import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// The card type a scanner mode adds, for analytics.
 String cardTypeForMode(ScanMode mode) => switch (mode) {
@@ -32,7 +33,7 @@ String cardTypeForMode(ScanMode mode) => switch (mode) {
 Future<void> openScanner({ScanMode mode = ScanMode.auto}) async {
   AddCardFunnel.started(cardType: cardTypeForMode(mode), method: 'scan');
   await Get.to<void>(
-    () => LiveScannerPage(initialMode: mode),
+    () => LiveScannerPage(initialMode: mode), routeName: AppRoutes.scanner,
     fullscreenDialog: true,
     transition: Transition.downToUp,
   );
@@ -54,13 +55,13 @@ Future<bool> handleScanHit(BuildContext context, ScanHit hit) async {
       return saved;
     case CardHit():
       Get.off<void>(
-        () => AddCreditCardPage(prefill: hit),
+        () => AddCreditCardPage(prefill: hit), routeName: AppRoutes.addCreditCard,
         binding: AddCreditCardBindings(),
       );
       return true;
     case IbanHit():
       Get.off<void>(
-        () => AddIbanCardPage(prefill: hit),
+        () => AddIbanCardPage(prefill: hit), routeName: AppRoutes.addIbanCard,
         binding: AddIbanCardBindings(),
       );
       return true;
@@ -163,8 +164,8 @@ Future<void> pickManualEntry(BuildContext context,
 /// Import from other wallet apps / files.
 Future<void> openImport(BuildContext context, {bool replace = false}) async {
   if (replace) {
-    await Get.off<void>(() => const ImportPage());
+    await Get.off<void>(() => const ImportPage(), routeName: AppRoutes.import);
   } else {
-    await Get.to<void>(() => const ImportPage());
+    await Get.to<void>(() => const ImportPage(), routeName: AppRoutes.import);
   }
 }

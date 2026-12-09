@@ -30,6 +30,7 @@ import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
 import 'package:wallet_app/core/utils/credit_card_label.dart';
 import 'package:wallet_app/core/data/local_services/card_services/credi_card/credit_card_service.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// How long a revealed card number stays on screen.
 const int kRevealSeconds = 30;
@@ -256,7 +257,7 @@ class _BankCardPageState extends State<BankCardPage> {
   /// Edits on top of this page and comes back to it, updated.
   Future<void> _edit() async {
     await Get.to<void>(
-      () => AddCreditCardPage(creditCard: card),
+      () => AddCreditCardPage(creditCard: card), routeName: AppRoutes.editCreditCard,
       binding: AddCreditCardBindings(),
     );
     final cards = await CreditCardService().getAllCreditCards();

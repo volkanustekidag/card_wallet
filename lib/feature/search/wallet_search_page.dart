@@ -19,11 +19,12 @@ import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/navigation/open_wallet_item.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Opens the wallet-wide search (home header button, pull-down on home).
 Future<void> openWalletSearch() =>
     Get.to<void>(
-      () => const WalletSearchPage(),
+      () => const WalletSearchPage(), routeName: AppRoutes.search,
       transition: Transition.fadeIn,
       duration: const Duration(milliseconds: 180),
     ) ??

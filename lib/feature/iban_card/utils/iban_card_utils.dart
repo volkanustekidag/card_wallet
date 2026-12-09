@@ -11,6 +11,7 @@ import 'package:wallet_app/feature/iban_card/utils/iban_share_flow.dart';
 import 'package:wallet_app/ui/card/wallet_card_faces.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 class IbanCardUtils {
   /// Full-screen QR of an IBAN (or a payment QR) to show someone's camera.
@@ -27,6 +28,7 @@ class IbanCardUtils {
   }) {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.ibanQr),
         fullscreenDialog: true,
         builder: (context) => QRFullScreenPage(
           qrData: qrData,

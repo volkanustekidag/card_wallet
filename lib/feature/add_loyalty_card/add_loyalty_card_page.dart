@@ -22,6 +22,7 @@ import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Add / edit a loyalty card by hand: any brand from any country — pick it
 /// from the catalogue or just type your own name. The barcode can be typed
@@ -154,6 +155,7 @@ class _AddLoyaltyCardPageState extends State<AddLoyaltyCardPage> {
 
   Future<void> _scan() async {
     final hit = await Navigator.of(context).push<ScanHit>(MaterialPageRoute(
+      settings: const RouteSettings(name: AppRoutes.scanner),
       fullscreenDialog: true,
       builder: (_) => const LiveScannerPage(
         initialMode: ScanMode.barcode,

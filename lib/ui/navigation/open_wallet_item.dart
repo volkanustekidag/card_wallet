@@ -9,6 +9,7 @@ import 'package:wallet_app/feature/home/widgets/sections/wallet_item.dart';
 import 'package:wallet_app/feature/loyalty_card/loyalty_card_detail_page.dart';
 import 'package:wallet_app/ui/card/wallet_card_faces.dart';
 import 'package:wallet_app/ui/navigation/card_expand_route.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Single entry point for "open this card" from anywhere (home stack,
 /// Up Next, search, lists). Loyalty cards go straight to Checkout, growing
@@ -24,13 +25,13 @@ Future<void> openWalletItem(BuildContext context, WalletItem item) async {
       break;
     case WalletItemKind.credit:
       await Get.to<void>(
-        () => BankCardPage(card: item.card as CreditCard),
+        () => BankCardPage(card: item.card as CreditCard), routeName: AppRoutes.bankCard,
         transition: Transition.cupertino,
       );
       break;
     case WalletItemKind.iban:
       await Get.to<void>(
-        () => IbanPage(card: item.card as IbanCard),
+        () => IbanPage(card: item.card as IbanCard), routeName: AppRoutes.iban,
         transition: Transition.cupertino,
       );
       break;

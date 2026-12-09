@@ -19,6 +19,7 @@ import 'package:wallet_app/ui/components/cw_button.dart';
 import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -101,7 +102,7 @@ class _HomePageState extends State<HomePage> {
           action: SnackBarAction(
             label: 'resetPinNow'.tr(),
             onPressed: () => Get.to<bool>(
-              () => const PinActionPage(),
+              () => const PinActionPage(), routeName: AppRoutes.pinAction,
               arguments: PinAction.create,
             ),
           ),

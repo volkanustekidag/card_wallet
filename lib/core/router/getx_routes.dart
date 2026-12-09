@@ -29,6 +29,24 @@ class AppRoutes {
   /// a raw route so it can be removed precisely after unlock).
   static const String unlock = '/unlock';
 
+  // Screens pushed with Get.to / Navigator.push. Their route name is what
+  // GA4 reports as the screen: without one GetX names the route after the
+  // widget's runtimeType, which an obfuscated release turns into "/Yx".
+  static const String editCreditCard = '/editCreditCard';
+  static const String editIbanCard = '/editIbanCard';
+  static const String editLoyaltyCard = '/editLoyaltyCard';
+  static const String bankCard = '/bankCard';
+  static const String iban = '/iban';
+  static const String ibanQr = '/ibanQr';
+  static const String loyaltyCard = '/loyaltyCard';
+  static const String barcodeLandscape = '/barcodeLandscape';
+  static const String cardPhotos = '/cardPhotos';
+  static const String search = '/search';
+  static const String import = '/import';
+  static const String scanner = '/scanner';
+  static const String cardReady = '/cardReady';
+  static const String reorder = '/reorder';
+
   // Lighter than the default cupertino slide. The Material/Cupertino
   // slide-from-right path runs an opacity + scale + transform on the
   // entire incoming subtree; on a sliver-heavy home page that's tens of

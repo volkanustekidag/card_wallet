@@ -17,6 +17,7 @@ import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Opened from a reminder notification or the home notice: which card,
 /// what's due and when, with the two things you usually want next —
@@ -114,7 +115,7 @@ Future<void> showCreditCardReminderSheet(
                       height: 50,
                       onPressed: () {
                         Navigator.pop(sheet);
-                        Get.to<void>(() => BankCardPage(card: card));
+                        Get.to<void>(() => BankCardPage(card: card), routeName: AppRoutes.bankCard);
                       },
                     ),
                   ),

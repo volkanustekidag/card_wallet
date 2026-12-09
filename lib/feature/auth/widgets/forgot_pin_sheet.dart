@@ -8,6 +8,7 @@ import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// "Forgot your PIN?": the phone's own screen lock (passcode, pattern or
 /// biometrics) confirms it's the owner, then a new PIN is set right away.
@@ -51,7 +52,7 @@ Future<void> showForgotPinSheet(BuildContext context) async {
   if (go != true) return;
   if (!await controller.verifyDeviceOwner()) return;
   final created = await Get.to<bool>(
-    () => const PinActionPage(),
+    () => const PinActionPage(), routeName: AppRoutes.pinAction,
     arguments: PinAction.create,
   );
   await controller.completeRecovery(newPin: created == true);

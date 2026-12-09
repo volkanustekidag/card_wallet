@@ -41,6 +41,7 @@ import 'package:wallet_app/ui/components/cw_top_bar.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Settings v2: inset grouped rows — Premium, Security, Checkout,
 /// Notifications, Data, General, About. Every row does something real.
@@ -255,7 +256,7 @@ class _SettingsBodyState extends State<SettingsBody>
                   leading: CwIconTile(CwIcons.import, color: c.ok),
                   title: 'cwImportRow'.tr(),
                   chevron: true,
-                  onTap: () => Get.to<void>(() => const ImportPage()),
+                  onTap: () => Get.to<void>(() => const ImportPage(), routeName: AppRoutes.import),
                 ),
                 CwRow(
                   leading: CwIconTile(CwIcons.trash, color: c.danger),
@@ -435,7 +436,7 @@ class _SettingsBodyState extends State<SettingsBody>
     final passed = await authController.verifyDeviceOwner();
     if (!passed || !mounted) return;
     final created = await Get.to<bool>(
-      () => const PinActionPage(),
+      () => const PinActionPage(), routeName: AppRoutes.pinAction,
       arguments: PinAction.create,
     );
     if (created == true && mounted) {
@@ -454,7 +455,7 @@ class _SettingsBodyState extends State<SettingsBody>
       // Enabling: push the create flow. registerStandalone updates
       // hasPassword on success, so the switch flips on its own.
       final created = await Get.to<bool>(
-        () => const PinActionPage(),
+        () => const PinActionPage(), routeName: AppRoutes.pinAction,
         arguments: PinAction.create,
       );
       if (created == true && mounted) {
@@ -465,7 +466,7 @@ class _SettingsBodyState extends State<SettingsBody>
       // Disabling: require verification first so a stranger holding the
       // unlocked phone can't strip the lock.
       final verified = await Get.to<bool>(
-        () => const PinActionPage(),
+        () => const PinActionPage(), routeName: AppRoutes.pinAction,
         arguments: PinAction.verify,
       );
       if (verified == true) {
@@ -538,7 +539,7 @@ class _SettingsBodyState extends State<SettingsBody>
     final auth = Get.find<AuthController>();
     if (auth.hasPassword.value) {
       final verified = await Get.to<bool>(
-        () => const PinActionPage(),
+        () => const PinActionPage(), routeName: AppRoutes.pinAction,
         arguments: PinAction.verify,
       );
       if (verified != true || !mounted) return;

@@ -124,6 +124,7 @@ class _LoyaltyCardDetailPageState extends State<LoyaltyCardDetailPage> {
     _landscapeOpen = true;
     HapticFeedback.mediumImpact();
     await Navigator.of(context).push(PageRouteBuilder<void>(
+      settings: const RouteSettings(name: AppRoutes.barcodeLandscape),
       opaque: true,
       transitionDuration: CwMotion.base,
       reverseTransitionDuration: CwMotion.fast,
@@ -373,7 +374,7 @@ class _LoyaltyCardDetailPageState extends State<LoyaltyCardDetailPage> {
   /// Edits on top of this page and comes back to it, updated.
   Future<void> _onEdit() async {
     await Get.to<void>(
-      () => AddLoyaltyCardPage(card: card),
+      () => AddLoyaltyCardPage(card: card), routeName: AppRoutes.editLoyaltyCard,
       binding: AddLoyaltyCardBindings(),
     );
     final cards = await LoyaltyCardService().getAllLoyaltyCards();

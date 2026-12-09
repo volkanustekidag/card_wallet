@@ -3,6 +3,7 @@ import 'package:get/get.dart' hide Trans;
 import 'package:wallet_app/core/controllers/auth_controller.dart';
 import 'package:wallet_app/core/extensions/snack_bars.dart';
 import 'package:wallet_app/feature/auth/pin_action_page.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Settings › Face ID / Touch ID / fingerprint switch. Free for every user:
 /// basic security never sits behind the paywall, and nothing turns it off
@@ -26,6 +27,6 @@ Future<void> handleBiometricToggle(
 }
 
 Future<bool?> _pushCreatePin() async => Get.to<bool>(
-      () => const PinActionPage(),
+      () => const PinActionPage(), routeName: AppRoutes.pinAction,
       arguments: PinAction.create,
     );

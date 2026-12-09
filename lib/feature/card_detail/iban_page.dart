@@ -23,6 +23,7 @@ import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
 import 'package:wallet_app/core/data/local_services/card_services/iban_card/iban_card_service.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// IBAN detail: the account card, each field one tap from the clipboard,
 /// and sharing as image or text.
@@ -196,7 +197,7 @@ class _IbanPageState extends State<IbanPage> {
   /// Edits on top of this page and comes back to it, updated.
   Future<void> _edit() async {
     await Get.to<void>(
-      () => AddIbanCardPage(ibanCard: card),
+      () => AddIbanCardPage(ibanCard: card), routeName: AppRoutes.editIbanCard,
       binding: AddIbanCardBindings(),
     );
     final cards = await IbanCardService().getAllIbanCards();

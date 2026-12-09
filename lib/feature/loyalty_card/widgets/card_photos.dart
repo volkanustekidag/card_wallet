@@ -12,6 +12,7 @@ import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
 import 'package:wallet_app/ui/tokens.dart';
 import 'package:wallet_app/ui/typography.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Longest side of a stored card photo: sharp enough for a cashier to read
 /// a number off the screen, small enough for backups.
@@ -241,6 +242,7 @@ Future<void> showCardPhotos(BuildContext context, LoyaltyCard card,
     {int initial = 0}) {
   HapticFeedback.selectionClick();
   return Navigator.of(context).push(PageRouteBuilder<void>(
+    settings: const RouteSettings(name: AppRoutes.cardPhotos),
     opaque: true,
     transitionDuration: CwMotion.base,
     reverseTransitionDuration: CwMotion.fast,

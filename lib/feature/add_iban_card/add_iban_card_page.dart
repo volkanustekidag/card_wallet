@@ -18,6 +18,7 @@ import 'package:wallet_app/ui/components/cw_form.dart';
 import 'package:wallet_app/ui/components/cw_list.dart';
 import 'package:wallet_app/ui/components/cw_misc.dart';
 import 'package:wallet_app/ui/cw_icons.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Add / edit an IBAN. The IBAN is checked (mod-97, per-country length)
 /// as you type and fills in the bank when the bank code is known.
@@ -96,6 +97,7 @@ class _AddIbanCardPageState extends State<AddIbanCardPage> {
 
   Future<void> _scan() async {
     final hit = await Navigator.of(context).push<ScanHit>(MaterialPageRoute(
+      settings: const RouteSettings(name: AppRoutes.scanner),
       fullscreenDialog: true,
       builder: (_) => const LiveScannerPage(
         initialMode: ScanMode.iban,

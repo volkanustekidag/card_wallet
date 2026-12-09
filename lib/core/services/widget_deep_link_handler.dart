@@ -141,12 +141,12 @@ class WidgetDeepLinkHandler {
         // miss the navigator stack and silently no-op.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Get.to<void>(
-            () => LoyaltyCardDetailPage(card: card, readOnly: readOnly),
+            () => LoyaltyCardDetailPage(card: card, readOnly: readOnly), routeName: AppRoutes.loyaltyCard,
           );
         });
       } else {
         await Get.to<void>(
-          () => LoyaltyCardDetailPage(card: card, readOnly: readOnly),
+          () => LoyaltyCardDetailPage(card: card, readOnly: readOnly), routeName: AppRoutes.loyaltyCard,
         );
       }
       return true;

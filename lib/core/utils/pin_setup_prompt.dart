@@ -6,6 +6,7 @@ import 'package:wallet_app/core/controllers/auth_controller.dart';
 import 'package:wallet_app/core/extensions/snack_bars.dart';
 import 'package:wallet_app/core/utils/secure_storage_provider.dart';
 import 'package:wallet_app/feature/auth/pin_action_page.dart';
+import 'package:wallet_app/core/router/getx_routes.dart';
 
 /// Persisted across launches so we don't pester users who said "Sonra".
 /// They can still enable lock from settings whenever they want.
@@ -76,7 +77,7 @@ Future<bool> maybePromptPinSetup({
     // silently swallow the navigation when both happen on the same frame.
     await Future<void>.delayed(Duration.zero);
     final created = await Get.to<bool>(
-      () => const PinActionPage(),
+      () => const PinActionPage(), routeName: AppRoutes.pinAction,
       arguments: PinAction.create,
     );
     // hasPassword is updated inside the controller; here we just surface
