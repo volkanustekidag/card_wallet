@@ -101,6 +101,23 @@ void main() {
       expect(submit(tester).onPressed, isNotNull);
     });
 
+    testWidgets('reminder_enabled counts the default-on reminder, on save',
+        (tester) async {
+      UiPrefs.instance.remindByDefault.value = true;
+      addTearDown(() => UiPrefs.instance.remindByDefault.value = false);
+      h.analytics.clear();
+      await open(
+        tester,
+        const AddCreditCardPage(
+          prefill:
+              CardHit('4111111111111111', expiry: '09/29', holder: 'JANE ROE'),
+        ),
+      );
+      expect(h.analytics.containsKey('reminder_enabled'), isFalse);
+      await tapIo(tester, find.byType(CwButton).last);
+      expect(h.analytics.containsKey('reminder_enabled'), isTrue);
+    });
+
     testWidgets('saves without a bank name; shown under its network',
         (tester) async {
       await open(

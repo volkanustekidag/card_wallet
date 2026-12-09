@@ -51,6 +51,19 @@ class AddCreditCardController extends GetxController {
         : AbandonReason.missing(field);
   }
 
+  /// `reminder_enabled` for each reminder a saved card has that it didn't
+  /// have [before]: counted on save, so the ones on by default (asked for
+  /// in onboarding) count and a toggle on a form left unsaved doesn't.
+  static void _logRemindersTurnedOn(CreditCard card, {CreditCard? before}) {
+    if (card.expiryReminderEnabled && before?.expiryReminderEnabled != true) {
+      unawaited(AnalyticsService.instance.logReminderEnabled('expiry'));
+    }
+    if (card.paymentReminderEnabled &&
+        before?.paymentReminderEnabled != true) {
+      unawaited(AnalyticsService.instance.logReminderEnabled('payment'));
+    }
+  }
+
   /// Nothing typed in the required fields yet.
   bool get isUntouched {
     final c = currentCard.value;
@@ -158,14 +171,12 @@ class AddCreditCardController extends GetxController {
         break;
       case "expiryReminderEnabled":
         card.expiryReminderEnabled = value as bool;
-        if (value) AnalyticsService.instance.logReminderEnabled('expiry');
         break;
       case "expiryReminderDaysBefore":
         card.expiryReminderDaysBefore = value as int;
         break;
       case "paymentReminderEnabled":
         card.paymentReminderEnabled = value as bool;
-        if (value) AnalyticsService.instance.logReminderEnabled('payment');
         break;
       case "paymentDueDay":
         card.paymentDueDay = value as int?;
@@ -249,6 +260,7 @@ class AddCreditCardController extends GetxController {
 
         await _creditCardService.updateCreditCard(_originalCard!, updatedCard);
         saved = true;
+        _logRemindersTurnedOn(updatedCard, before: _originalCard);
         HapticFeedback.mediumImpact();
         Get.back();
         Get.context?.showSuccessSnackBar("creditCardUpdatedSuccessfully".tr());
@@ -275,6 +287,7 @@ class AddCreditCardController extends GetxController {
 
         await _creditCardService.addToCreditCard(newCard);
         saved = true;
+        _logRemindersTurnedOn(newCard);
         unawaited(
           AnalyticsService.instance.logCardAdded(AnalyticsCardType.credit),
         );
